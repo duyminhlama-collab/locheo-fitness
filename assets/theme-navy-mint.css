@@ -1,0 +1,31 @@
+/* Navy + mint trial palette. Light appearance and member identity stay independent. */
+:root:not(.light-mode) {
+  --ui-bg:#0B1220; --ui-panel:#162235; --ui-input:#101A2A;
+  --ui-border:#334155; --ui-accent:#34D399; --ui-accent-soft:#123A32;
+  --ui-text:#F1F5F9; --ui-muted:#A8B5C7; --ui-warning:#FBBF24; --ui-danger:#F87171;
+}
+html:not(.light-mode) body.bg-darkbg { background:var(--ui-bg); color:var(--ui-text); }
+html:not(.light-mode) body > header,html:not(.light-mode) body > header + div { background:var(--ui-bg); }
+html:not(.light-mode) .bg-cardbg,
+html:not(.light-mode) .track-deck > [data-exercise-index],
+html:not(.light-mode) .routine-card,
+html:not(.light-mode) #schedulePage .routine-exercise-row { background:var(--ui-panel); }
+html:not(.light-mode) #memberExercisesContainer :is(input,textarea),
+html:not(.light-mode) .management-page :is(input,select),
+html:not(.light-mode) #overviewExerciseInput { background:var(--ui-input); color:var(--ui-text); border-color:var(--ui-border); }
+html:not(.light-mode) :is(.text-white,.text-slate-100,.text-slate-200) { color:var(--ui-text); }
+html:not(.light-mode) :is(.text-slate-300,.text-slate-400,.text-slate-500) { color:var(--ui-muted); }
+html:not(.light-mode) #memberExercisesContainer :is(.text-amber-300,.text-indigo-300,.text-emerald-400) { color:var(--ui-accent); }
+html:not(.light-mode) #memberExercisesContainer [data-set-rm] { color:var(--ui-muted); }
+html:not(.light-mode) #memberExercisesContainer button:has(.fa-trash-can),
+html:not(.light-mode) #memberExercisesContainer button:has(.fa-xmark) { color:var(--ui-danger); }
+html:not(.light-mode) #trackBottomActions > button { background:var(--ui-accent); color:var(--ui-bg); box-shadow:none; }
+html:not(.light-mode) #trackBottomActions select { background-color:var(--ui-input); background-image:none; color:var(--ui-text); border-color:var(--ui-border); }
+html:not(.light-mode) #mobileNavigationDock { background:var(--ui-bg); border-color:var(--ui-border); }
+html:not(.light-mode) .set-advice-grid { background:rgba(49,46,129,.4); border-color:rgba(99,102,241,.3); }
+html:not(.light-mode) .set-advice-row.is-suggestion > span,
+html:not(.light-mode) .set-advice-row.is-suggestion :is(.set-advice-rir,.set-advice-rm) { color:var(--ui-accent); }
+html:not(.light-mode) #memberTrendPanel details { background:var(--ui-panel); border-color:var(--ui-border); }
+html:not(.light-mode) #memberExercisesContainer details[data-transfer-picker] > summary { background:var(--ui-input); color:var(--ui-muted); border-color:var(--ui-border); box-shadow:none; }
+
+html #memberTrendPanel details[open],html #memberTrendPanel details[open] > div { border-color:#000; box-shadow:0 0 0 1px #000; }
