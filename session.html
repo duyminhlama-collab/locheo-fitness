@@ -43,9 +43,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
     <link rel="apple-touch-icon" href="./assets/icons/app-icon.png">
 
     <!-- Tailwind CSS CDN -->
-    <link rel="stylesheet" href="./assets/app.css?v=0f7a7a134867">
-    <link rel="stylesheet" href="./assets/track-wheel.css?v=3c37a9fa29e8">
-    <script defer src="./assets/track-wheel.js?v=fc2e99e1cec0"></script>
+    <link rel="stylesheet" href="./assets/app.css?v=9fadb22a49b9">
+    <link rel="stylesheet" href="./assets/track-wheel.css?v=cba0bec9ce36">
+    <script defer src="./assets/track-wheel.js?v=9de539ef16a1"></script>
     <link rel="stylesheet" href="./assets/vendor/fontawesome/css/all.min.css?v=58c6906b737c">
     <script defer src="./assets/offline-storage.js?v=14fdc874c6e6"></script>
     <script defer src="./assets/vendor/chart-4.4.8.umd.js?v=e4cf4d144b22"></script>
@@ -191,8 +191,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             box-shadow: 0 0 8px rgba(129,140,248,0);
         }
     </style>
-    <link rel="stylesheet" href="./assets/ui-system.css?v=0adce5a1f13f">
-    <link rel="stylesheet" href="./assets/theme-navy-mint.css?v=830221226736">
+    <link rel="stylesheet" href="./assets/ui-system.css?v=507b7407381c">
+    <link rel="stylesheet" href="./assets/theme-navy-mint.css?v=5f4c9f9a5418">
 </head>
 <body class="bg-darkbg text-slate-100 font-sans min-h-screen flex flex-col">
 
@@ -497,6 +497,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
     <dialog id="settingsDialog" aria-labelledby="settingsTitle">
         <div class="settings-heading"><h2 id="settingsTitle">Settings</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Đóng cài đặt">✕</button></div>
         <label class="settings-option" for="lightModeToggle"><span>Chế độ sáng</span><input id="lightModeToggle" type="checkbox" role="switch" onchange="setLightMode(this.checked)"></label>
+        <label class="settings-option" for="weightSuggestionsToggle"><span>Gợi ý tạ</span><input id="weightSuggestionsToggle" type="checkbox" role="switch" checked onchange="setWeightSuggestions(this.checked)"></label>
     </dialog>
     <script>
         function setLightMode(enabled) {
@@ -505,6 +506,12 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             try { localStorage.setItem('lcf-light-mode',enabled?'1':'0'); } catch (_) {}
         }
         try { setLightMode(localStorage.getItem('lcf-light-mode')==='1'); } catch (_) {}
+        function setWeightSuggestions(enabled) {
+            document.documentElement.classList.toggle('weight-suggestions-off', !enabled);
+            document.getElementById('weightSuggestionsToggle').checked = enabled;
+            try { localStorage.setItem('lcf-weight-suggestions', enabled ? '1' : '0'); } catch (_) {}
+        }
+        try { setWeightSuggestions(localStorage.getItem('lcf-weight-suggestions') !== '0'); } catch (_) {}
     </script>
     <!-- Toast Notification Overlay -->
     <div id="toastNotification" class="fixed bottom-16 sm:bottom-6 right-4 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none bg-slate-900 border border-emerald-500/50 text-emerald-300 px-4 py-2.5 rounded-xl shadow-2xl flex items-center gap-2 text-xs font-medium">
@@ -1619,6 +1626,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 content.replaceChildren(cached.fragment); content.classList.remove('hidden');
                 document.getElementById('libraryPage').classList.add('hidden');
                 document.getElementById('schedulePage').classList.add('hidden');
+                if (window.appData.activeTab === 'overview') render365Heatmap();
             } else renderContent();
             clearTimeout(tabSaveTimer);
             tabSaveTimer = setTimeout(saveLocalDataOnly, 150);
@@ -2040,27 +2048,27 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 }
 
                 html += `
-                    <div class="day-square ${colorClass} cursor-pointer" ${item.isoDate === todayIso ? 'data-today="1" ' : ''}title="${titleText}"></div>
+                    <div data-date="${item.isoDate}" class="day-square ${colorClass} cursor-pointer" ${item.isoDate === todayIso ? 'data-today="1" ' : ''}title="${titleText}"></div>
                 `;
             });
 
             html += `</div>`;
             container.innerHTML = html;
 
-            // Mở app / đổi năm: cuộn lưới để ngày hôm nay nằm giữa màn hình (đổi người xem trong cùng năm thì giữ nguyên vị trí)
-            if (container.dataset.heatYear !== String(year)) {
-                container.dataset.heatYear = String(year);
-                const focusToday = () => {
-                    const todayEl = container.querySelector('[data-today="1"]');
-                    if (!todayEl) { container.scrollLeft = 0; return; }
-                    const cr = container.getBoundingClientRect();
-                    const tr = todayEl.getBoundingClientRect();
-                    if (!cr.width) return;
-                    container.scrollLeft += (tr.left - cr.left) - (cr.width / 2 - tr.width / 2);
-                };
-                focusToday();
-                requestAnimationFrame(focusToday);
-            }
+            // Center the latest recorded workout in the displayed year, including cached tab restores.
+            const latestSession = [...activeDatesSet].filter(date => date <= todayIso).sort().pop();
+            const focusSession = () => {
+                if (!container.isConnected) return;
+                const cell = latestSession
+                    ? container.querySelector(`[data-date="${latestSession}"]`)
+                    : container.querySelector('[data-today="1"]');
+                if (!cell) { container.scrollLeft = 0; return; }
+                const cr = container.getBoundingClientRect();
+                const tr = cell.getBoundingClientRect();
+                if (cr.width) container.scrollLeft += tr.left - cr.left - (cr.width - tr.width) / 2;
+            };
+            focusSession();
+            requestAnimationFrame(focusSession);
 
             const phaseLegend = document.getElementById('heatmapPhaseLegend');
             if (phaseLegend) phaseLegend.style.display = isAll ? 'none' : '';
@@ -2361,7 +2369,6 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                         <div class="track-profile-left">
                             <h2>${escapeTextValue(member.name)}</h2>
                             ${phaseGroupHtml}
-                            <label class="track-bodyweight" title="${bwCarryTip}"><i class="fa-solid fa-weight-scale"></i> <input aria-label="Cân nặng (kg)" inputmode="decimal" type="text" pattern="[0-9]{1,3}([.,][0-9])?" value="${currentLog.bodyWeight || (bwCarry ? bwCarry.value : '')}" placeholder="70" title="${bwCarryTip}" onchange="if (this.reportValidity()) updateMemberBodyWeight('${member.id}', this.value)" class="w-12 sm:w-16 bg-transparent text-[11px] sm:text-xs font-bold ${bwInherited ? 'text-amber-300/80' : 'text-amber-300'} placeholder:text-amber-300/60 focus:outline-none text-right"> <span>kg</span></label>
                         </div>
                         <div class="track-profile-right">
                             <label class="track-date"><i class="fa-solid fa-calendar" aria-hidden="true"></i><span aria-hidden="true">${dateStr.split('-').reverse().join(' / ')}</span> <input aria-label="Ngày tập" type="date" value="${dateStr}" onchange="changeMemberDate('${member.id}', this.value)" class="bg-transparent text-[11px] sm:text-xs text-emerald-300 font-semibold focus:outline-none"></label>
@@ -3239,7 +3246,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const days = pending ? (tr?.days || []).slice(-(TREND_RECENT_DAYS - 1)) : (tr?.days || []);
             const visibleCount = days.length + (pending ? 1 : 0);
             const lv = tr ? TREND_LEVELS[tr.level] : null;
-            const verdict = tr ? { up: 'Bạn đang tiến bộ', flat: 'Sức mạnh đang đi ngang', down: 'Sức mạnh đang giảm' }[tr.level] : '';
+            const verdict = tr ? { up: 'Tăng', flat: 'Đi ngang', down: 'Giảm' }[tr.level] : '';
             const pendingRow = pending ? `<tr class="border-t border-slate-800 text-white"><td class="px-2 py-1.5 whitespace-nowrap"><time datetime="${dateStr}">${loadFmtDate(dateStr)}</time></td><td colspan="3" class="px-2 py-1.5 text-center">Đang nhập...</td></tr>` : '';
             const rows = pendingRow + days.slice().reverse().map(day => `
                 <tr class="border-t border-slate-800">
@@ -3250,9 +3257,10 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 </tr>`).join('');
             return `<details class="border border-slate-700 bg-slate-900/60 rounded-lg text-xs">
                 <summary class="cursor-pointer px-2 py-1.5">
-                    <span class="font-bold text-slate-100">${label}</span>${pending ? '<span class="font-bold text-white">Đang tính...</span>' : `<span class="font-bold ${lv.text}"><i class="fa-solid ${lv.icon} mr-1"></i>${verdict} ${trendPctTxt(tr.pct)}</span>`}<span class="block pl-4 text-slate-400">(${visibleCount} buổi gần đây)</span>
+                    <span class="font-bold text-slate-100">${label}</span>${pending ? '<span class="font-bold text-white">Đang tính...</span>' : `<span class="font-bold ${lv.text}">${verdict} ${trendPctTxt(tr.pct)}</span>`}
                 </summary>
                 <div class="max-h-[24dvh] overflow-y-auto overscroll-contain">
+                    <p class="px-2 py-1 text-slate-400">${trendPctTxt(tr.pct)} · ${visibleCount} buổi gần đây</p>
                     <table aria-label="Các buổi dùng để tính sức mạnh" class="w-full text-slate-300">
                         <thead class="sticky top-0 bg-slate-900"><tr>
                             <th scope="col" class="px-2 py-1.5 text-left">Ngày</th>
@@ -3685,18 +3693,23 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
         }
 
         function getPreviousSet(member, name, dateStr, setIndex) {
-            const key = capitalizeExerciseName(name);
-            // Pick the date first. Never search further back for a missing set.
-            const date = Object.keys(member.logs || {}).filter(d => d < dateStr).sort().reverse()
-                .find(d => (member.logs[d].exercises || []).some(ex => capitalizeExerciseName(ex.name) === key));
-            if (!date) return null;
-            const exercise = member.logs[date].exercises.find(ex => capitalizeExerciseName(ex.name) === key);
-            const set = exercise.sets?.[setIndex];
-            if (!set) return null;
-            const weight = parseFloat(set.weight), reps = parseFloat(set.reps);
-            if (!Number.isFinite(weight) || !(reps > 0) || (isBodyweightExercise(name) ? weight < 0 : weight <= 0)) return null;
-            const r = parseFloat(set.rir), rir = Number.isFinite(r) ? r : null;
-            return {date, weight, reps, rir, eff: estimate1RM(weight, reps, rir)};
+            const key = capitalizeExerciseName(name).toLowerCase();
+            if (!key) return null;
+            const number = value => Number(String(value ?? '').trim().replace(',', '.'));
+            for (const date of Object.keys(member.logs || {}).filter(d => d < dateStr).sort().reverse()) {
+                for (const exercise of member.logs[date]?.exercises || []) {
+                    if (capitalizeExerciseName(exercise.name).toLowerCase() !== key) continue;
+                    const set = exercise.sets?.[setIndex];
+                    if (!set || String(set.weight ?? '').trim() === '') continue;
+                    const weight = number(set.weight), reps = number(set.reps);
+                    if (!Number.isFinite(weight) || !Number.isFinite(reps) || reps <= 0 ||
+                        (isBodyweightExercise(name) ? weight < 0 : weight <= 0)) continue;
+                    const r = number(set.rir);
+                    const rir = set.rir == null || String(set.rir).trim() === '' || !Number.isFinite(r) ? null : r;
+                    return {date, weight, reps, rir, eff: estimate1RM(weight, reps, rir)};
+                }
+            }
+            return null;
         }
 
         function renderSetAdvice(member, exIndex, setIndex) {
@@ -3704,7 +3717,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const ex = member.logs[date]?.exercises?.[exIndex];
             if (!ex) return '';
             const previous = getPreviousSet(member, ex.name, date, setIndex);
-            if (!previous) return '<p class="text-slate-400 text-xs">Chưa có dữ liệu set trước để gợi ý tạ.</p>';
+            if (!previous) return '';
             // Run the existing predictor on this set's own history, keeping dates intact.
             // This view does not change the saved logs or overall strength calculation.
             const key = capitalizeExerciseName(ex.name);
@@ -3714,11 +3727,17 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             }]));
             const transfer = setIndex === 0 ? getStrengthTransfer(member, ex.name, date) : null;
             const sug = getWeightSuggestion({...member, logs}, ex.name, date, false, transfer);
+            // Preserve the predictor's verdict: kg alone cannot describe rep/RIR changes.
+            const loadLabel = sug?.tag.text || '';
+            const loadState = sug?.mode === 'reduce' ? 'decrease'
+                : loadLabel === 'Giữ tạ' ? 'hold'
+                : sug?.mode === 'return' ? (sug.weight < previous.weight ? 'decrease' : 'hold')
+                : 'increase';
             const row = (label, value, suggested) => `<div class="set-advice-row ${suggested ? 'is-suggestion text-indigo-200 font-bold' : 'text-slate-400'}" title="${escapeAttrValue(suggested ? sug.reason : 'Buổi trước: ' + previous.date)}">
                 <span class="set-advice-label"><i class="${suggested ? 'fa-solid fa-wand-magic-sparkles text-amber-400' : 'fa-regular fa-calendar'}" aria-hidden="true"></i>${label}</span>
                 <span class="set-advice-load ${suggested ? 'text-white font-bold' : ''}">${value.weight} kg × ${value.reps}</span>
                 <span class="set-advice-rir">${value.rir == null ? '' : 'RIR ' + value.rir}</span>
-                <span class="set-advice-tail"><span class="set-advice-rm">1RM ${calculate1RM(value.weight, value.reps, value.rir)} kg</span></span>${suggested ? `<span class="set-advice-status rounded-full border ${sug.tag.cls}"><span style="position:relative;top:2px">${sug.tag.text}</span></span>` : '<span aria-hidden="true"></span>'}
+                <span class="set-advice-tail"><span class="set-advice-rm">1RM ${calculate1RM(value.weight, value.reps, value.rir)} kg</span></span>${suggested ? `<span class="set-advice-status rounded-full border" data-load-state="${loadState}">${loadLabel}</span>` : '<span aria-hidden="true"></span>'}
             </div>`;
             const parts = previous.date.split('-');
             return '<div class="set-advice-grid rounded-lg bg-indigo-950/40 border border-indigo-500/30">' +
@@ -3802,7 +3821,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                         ${estRM > 0 || (isBodyweightExercise(ex.name) && parseFloat(s.reps) > 0) ? estRM + ' kg' : '-'}
                     </td>
                     <td class="relative py-1.5 text-right">
-                        <button onpointerdown="event.preventDefault()" onclick="removeSetFromExercise('${member.id}', ${exIndex}, this.closest('tr').sectionRowIndex)" aria-label="Xóa set" class="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center text-sm text-slate-600 hover:text-rose-400">
+                        <button onpointerdown="event.preventDefault()" onclick="removeSetFromExercise('${member.id}', ${exIndex}, this.closest('tr').sectionRowIndex)" aria-label="Xóa set" class="absolute right-0 top-1/2 -translate-y-1/2 inline-flex h-7 w-7 items-center justify-center text-sm text-slate-600 hover:text-slate-200">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </td>
@@ -3831,9 +3850,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     <div data-exercise-index="${exIndex}" data-exercise-name="${escapeAttrValue(ex.name || '')}" onpointerenter="if(event.pointerType === 'mouse') prepareSetAdvice(this, '${member.id}', ${exIndex})" onpointerdown="startExerciseReorder(event, '${member.id}', ${exIndex})" oncontextmenu="if(!event.target.closest('input,textarea,select')) event.preventDefault()" class="bg-cardbg border border-slate-500/80 rounded-xl p-2.5 shadow-md space-y-1.5 relative">
                         <div class="flex justify-between items-center gap-2 border-b border-slate-700 pb-2">
                             <div class="flex flex-1 min-w-0 items-center gap-1.5">
-                            ${ex.transferFrom ? `<div class="flex-1 min-w-0 max-w-xs bg-slate-900 border border-slate-500 rounded-lg px-2.5 py-1 text-sm font-extrabold text-white" title="Bài trước khi transfer">${escapeTextValue(ex.transferFrom)}</div>` : `
+                            ${ex.transferFrom ? `<div data-exercise-title class="flex-1 min-w-0 max-w-xs bg-slate-900 border border-slate-500 rounded-lg px-2.5 py-1 text-sm font-extrabold text-white" title="Bài trước khi transfer">${escapeTextValue(ex.transferFrom)}</div>` : `
                             <div class="flex-1 min-w-0 max-w-xs relative predictive-input-container">
-                                <input type="text" value="${String(ex.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" placeholder="Nhập tên bài tập..." autocomplete="off"
+                                <input data-exercise-title type="text" value="${String(ex.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" placeholder="Nhập tên bài tập..." autocomplete="off"
                                     onfocus="focusSetAdvice(this, '${member.id}', ${exIndex}); showPredictiveDropdown(this, '${member.id}', ${exIndex})"
                                     oninput="handlePredictiveInput(this, '${member.id}', ${exIndex})"
                                     onchange="commitExerciseNameInput(this, '${member.id}', ${exIndex})"
@@ -3844,7 +3863,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
 
                             ${renderTransferPicker(member, exIndex, ex.name)}
                             </div>
-                            <button onpointerdown="event.preventDefault()" onclick="removeExerciseFromMemberLog('${member.id}', ${exIndex})" class="text-slate-500 hover:text-rose-400 p-1 text-xs">
+                            <button onpointerdown="event.preventDefault()" onclick="removeExerciseFromMemberLog('${member.id}', ${exIndex})" class="text-slate-500 hover:text-slate-200 p-1 text-xs">
                                 <i class="fa-solid fa-trash-can"></i>
                             </button>
                         </div>
@@ -3875,7 +3894,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                             <textarea onfocus="focusSetAdvice(this, '${member.id}', ${exIndex})" aria-label="Ghi chú" rows="2" maxlength="1000" placeholder="${escapeAttrValue(previousNote ? 'Buổi trước: ' + previousNote : '')}" oninput="updateExerciseNote('${member.id}', '${suggestDate}', ${exIndex}, this.value)" class="block w-full mt-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-sm font-normal text-slate-100 placeholder:text-slate-500 focus:outline-none">${escapeTextValue(ex.note || '')}</textarea>
                         </label>
                         <div class="pt-0.5">
-                            <button onpointerdown="event.preventDefault()" onclick="addSetToExercise('${member.id}', ${exIndex})" class="h-10 w-28 px-2 py-1 bg-transparent hover:bg-slate-800 text-emerald-400 rounded-lg whitespace-nowrap text-sm font-semibold border border-slate-500 transition">
+                            <button type="button" data-add-set onpointerdown="event.preventDefault()" onclick="addSetToExercise('${member.id}', ${exIndex})" class="px-2 py-1 bg-transparent hover:bg-slate-800 text-emerald-400 rounded-lg whitespace-nowrap text-sm font-semibold border border-slate-500 transition">
                                 + Thêm Set
                             </button>
                         </div>
@@ -3972,8 +3991,6 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const container = activeTrackMemberId === memberId && appData.activeTab === 'track'
                 ? document.getElementById('memberExercisesContainer') : null;
             if(container?._deleteFeedbackCleanup) container._deleteFeedbackCleanup();
-            const draft = log.exercises.findIndex(ex=>!String(ex.name||'').trim());
-            if(draft>=0){container?.dispatchEvent(new CustomEvent('track-select-index',{detail:draft}));return;}
             const selected = container?.querySelector('.track-active');
             const index = selected ? Math.min(log.exercises.length, Number(selected.dataset.exerciseIndex) + 1) : log.exercises.length;
             log.exercises.splice(index, 0, {name:'', sets:[{weight:'',reps:'',rir:0}]});
@@ -4143,7 +4160,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 ghostNodes[index].scrollLeft=scroll.left;
             });
             const duration=reduced?100:540, animations=[];
-            const settledScroll=container.scrollLeft;
+            const settledScroll=container.scrollTop;
             container.style.scrollSnapType='none';
             container.dataset.deleting='true';
             // Finish the exit before revealing the replacement; never animate every survivor.
@@ -4158,8 +4175,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     continue;
                 }
                 animations.push(next.animate(reduced?[{opacity:0},{opacity:1}]:[
-                    {opacity:0,transform:exIndex < log.exercises.length ? 'translateX(100%)' : 'translateX(-100%)'},
-                    {opacity:1,transform:'translateX(0)'}
+                    {opacity:0,transform:exIndex < log.exercises.length ? 'translateY(100%)' : 'translateY(-100%)'},
+                    {opacity:1,transform:'translateY(0)'}
                 ],{duration:reduced?100:300,delay:reduced?0:240,fill:'both',easing:'cubic-bezier(.22,.75,.3,1)'}));
             }
             let cleaned=false;
@@ -4167,7 +4184,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 if(cleaned)return;cleaned=true;exitLayer.remove();
                 for(const {next} of survivors) next.style.removeProperty('opacity');
                 for(const animation of animations)animation.cancel();
-                container.scrollLeft=settledScroll;
+                container.scrollTop=settledScroll;
                 container.style.scrollSnapType=oldSnap;
                 delete container.dataset.deleting;
                 if(container._deleteFeedbackCleanup === cleanup)delete container._deleteFeedbackCleanup;
@@ -4182,12 +4199,13 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
         }
 
         function animateExerciseSetChange(card, previousHeight, duration = 400) {
+            card?.closest('.track-deck')?.dispatchEvent(new CustomEvent('track-select-index', {detail:Number(card.dataset.exerciseIndex)}));
             if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             const height = card?.offsetHeight;
             if (!height || height === previousHeight) return;
             card.getAnimations().filter(animation => animation.id === 'set-resize').forEach(animation => animation.cancel());
             const animation = card.animate(
-                [{ scale: '1 ' + previousHeight / height }, { scale: '1 1' }],
+                [{ scale: '1 ' + previousHeight / height, transformOrigin:'center' }, { scale: '1 1', transformOrigin:'center' }],
                 { duration, easing: 'cubic-bezier(.25,.65,.35,1)' }
             );
             animation.id = 'set-resize';
@@ -4547,7 +4565,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                                 <div data-routine-exercise-index="${exIdx}" class="routine-exercise-row flex items-center gap-2 px-2 py-1 rounded-lg">
                                     <button type="button" data-routine-drag-handle title="Kéo để đổi thứ tự bài tập" aria-label="Kéo bài tập ${exIdx + 1}" onpointerdown="event.stopPropagation(); startRoutineExerciseReorder(event, ${rIndex}, ${exIdx})" oncontextmenu="event.preventDefault()" style="touch-action: none; -webkit-touch-callout: none;" class="shrink-0 cursor-grab active:cursor-grabbing text-slate-300 hover:text-emerald-400 bg-slate-900 px-2 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"><svg width="12" height="20" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pointer-events-none"><path d="M12 14V3m-5 5 5-5 5 5M3 18h18M12 22v11m-5-5 5 5 5-5"/></svg></button>
                                     <div class="relative flex-1 routine-predictive-container">
-                                        <input type="text" value="${String(ex.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" placeholder="Nhập tên bài tập..." autocomplete="off"
+                                        <input data-exercise-title type="text" value="${String(ex.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" placeholder="Nhập tên bài tập..." autocomplete="off"
                                             onfocus="showRoutinePredictiveDropdown(this, ${rIndex}, ${exIdx})"
                                             oninput="filterRoutinePredictiveOptions(this.value, ${rIndex}, ${exIdx})"
                                             onchange="commitRoutineNameInput(this, ${rIndex}, ${exIdx})"

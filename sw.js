@@ -1,6 +1,6 @@
-/* Generated release: fee90e621bd4f47a. Rebuild with python tools/build-offline.py. */
+/* Generated release: 31bb48ae46c7c6c3. Rebuild with python tools/build-offline.py. */
 'use strict';
-const CACHE_NAME = 'locheofitness-shell-fee90e621bd4f47a';
+const CACHE_NAME = 'locheofitness-shell-31bb48ae46c7c6c3';
 const CORE = ["./session.html", "./index.html", "./manifest.webmanifest", "./assets/app.css", "./assets/icons/app-icon.png", "./assets/offline-storage.js", "./assets/theme-navy-mint.css", "./assets/track-wheel.css", "./assets/track-wheel.js", "./assets/ui-system.css", "./assets/vendor/chart-4.4.8.umd.js", "./assets/vendor/fontawesome/css/all.min.css", "./assets/vendor/fontawesome/webfonts/fa-brands-400.woff2", "./assets/vendor/fontawesome/webfonts/fa-regular-400.woff2", "./assets/vendor/fontawesome/webfonts/fa-solid-900.woff2", "./assets/vendor/fontawesome/webfonts/fa-v4compatibility.woff2", "./assets/vendor/THIRD_PARTY_NOTICES.txt"];
 const root = new URL('./', self.location.href);
 const absolute = path => new URL(path, root).href;
