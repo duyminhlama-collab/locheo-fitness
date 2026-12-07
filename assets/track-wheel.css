@@ -1,4 +1,4 @@
-/* Track workspace: native horizontal carousel, stable keyboard layout. */
+/* Track workspace: native vertical carousel, stable keyboard layout. */
 html:has(body.track-layout) { overflow: hidden; overscroll-behavior: none; }
 body.track-layout { height: var(--track-height, 100dvh); min-height: 0; overflow: hidden; overscroll-behavior: none; padding-bottom: 0; }
 body.track-layout > header, body.track-layout > header + div { flex-shrink: 0; position: relative; top: auto; }
@@ -42,7 +42,7 @@ html.exercise-reordering, html.exercise-reordering * {
 }
 
 .track-deck > [data-exercise-index] { border-color: transparent !important; box-shadow: 0 4px 10px #02061780 !important; transition: none; }
-.track-deck > [data-exercise-index].track-active { z-index: 3; }
+.track-deck > [data-exercise-index].track-active { z-index: 3; border-color:#5b9c8b !important; }
 
 @media (max-width: 639px) {
     body.track-layout { padding-bottom: var(--mobile-dock-height); }
@@ -156,10 +156,11 @@ body.track-layout, #memberExercisesContainer.track-deck, .track-deck > [data-exe
 @media (prefers-reduced-motion: reduce) {
     #mobileNavigationDock button[data-page]::after { transition: none; }
 }
-/* Horizontal native carousel: adjacent cards remain visible and dimmed. */
-#memberExercisesContainer.track-deck { display:flex; flex-direction:row; align-items:flex-start; gap:12px; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scroll-padding-inline:5%; padding:8px 5% 12px; overscroll-behavior-x:contain; touch-action:pan-x pan-y; scrollbar-width:none; }
+/* Vertical native carousel; tall cards scroll in the same surface as the list. */
+#memberExercisesContainer.track-deck { display:flex; flex-direction:column; align-items:stretch; gap:12px; overflow-x:hidden; overflow-y:auto; scroll-snap-type:y mandatory; scroll-padding-block:8px; padding:8px 5% 12px; overscroll-behavior-y:contain; touch-action:pan-y; scrollbar-width:none; }
 #memberExercisesContainer.track-deck::-webkit-scrollbar { display:none; }
-#memberExercisesContainer.track-deck > [data-exercise-index] { flex:0 0 100%; max-height:100%; overflow-y:auto; scroll-snap-align:center; touch-action:pan-x pan-y; margin:0; translate:none; transform:none; opacity:.42; transition:opacity 140ms ease; }
+#memberExercisesContainer.track-deck::before, #memberExercisesContainer.track-deck::after { content:""; flex:0 0 calc(50% - 20px); pointer-events:none; }
+#memberExercisesContainer.track-deck > [data-exercise-index] { flex:0 0 auto; min-height:0; max-height:none; overflow:visible; scroll-snap-align:start; scroll-margin-top:var(--track-card-inset,0px); scroll-snap-stop:always; touch-action:pan-y; margin:0; translate:none; transform:none; opacity:.42; transition:opacity 140ms ease; }
 #memberExercisesContainer.track-deck > .track-active { opacity:1; }
 #trackMemberSelector { border:0; background:transparent; box-shadow:none; padding:0; }
 #trackMemberSelector > div:first-child,#trackMemberSelector > div:nth-child(2) { display:none; }

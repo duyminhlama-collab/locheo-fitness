@@ -86,6 +86,7 @@ body:not(.track-layout) #appContent h3 i { margin-right:4px; }
 #memberExercisesContainer :is(select, button, summary):focus { outline:none !important; border-color:#64748b; --tw-ring-shadow:0 0 #0000; }
 #memberExercisesContainer :is(select, button, summary):focus-visible { outline:2px solid #94a3b8 !important; outline-offset:1px; }
 #trackBottomActions button, #trackBottomActions select { border-radius:12px; }
+#memberExercisesContainer [data-add-set] { display:block; width:100%; min-height:48px; touch-action:manipulation; }
 @media (hover:hover) {
   button { transition:background-color 140ms ease,border-color 140ms ease,color 140ms ease; }
   .management-page button:hover { border-color:#64809d; }
@@ -145,6 +146,8 @@ body:not(.track-layout) #appContent h3 i { margin-right:4px; }
 .settings-heading button { width:44px; height:44px; border-radius:10px; }
 .settings-option { min-height:64px; cursor:pointer; }
 .settings-option input { width:22px; height:22px; accent-color:#059669; }
+.weight-suggestions-off #memberExercisesContainer .set-advice-row.is-suggestion,
+.weight-suggestions-off #memberExercisesContainer [data-set-advice] > p { display:none; }
 #settingsDialog :focus-visible { outline:2px solid #10b981 !important; outline-offset:3px !important; }
 /* Light appearance keeps surfaces, text and controls legible across screens. */
 :root.light-mode { color-scheme:light; --ui-bg:#f3f5f7; --ui-panel:#fff; --ui-border:#ccd5df; --ui-muted:#526174; --ui-accent:#047857; }
@@ -181,6 +184,8 @@ body:not(.track-layout) #appContent h3 i { margin-right:4px; }
 #memberTrendPanel { position:relative; z-index:10; overflow:visible; }
 #memberTrendPanel details { position:relative; }
 #memberTrendPanel details > div { position:absolute; top:100%; left:-1px; right:-1px; max-height:24dvh; overflow-y:auto; background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:0 0 10px 10px; box-shadow:0 12px 24px #02061740; }
+#memberTrendPanel details > div { scrollbar-width:none; }
+#memberTrendPanel details > div::-webkit-scrollbar { display:none; }
 /* Advice stays visible before focus and after leaving an input. */
 [data-exercise-index] > .entry-suggestions { display:grid; grid-template-rows:1fr; }
 #trackMemberSelector button { background:transparent; color:var(--member-color); border-color:var(--member-color); box-shadow:none; }
@@ -234,32 +239,23 @@ body.track-layout #memberExercisesContainer tbody input { min-height:44px; font-
 #trackMemberSelector select { text-align:left; text-overflow:ellipsis; padding-left:8px; }
 #trackMemberSelector button { width:30px; height:34px; }
 
-/* Three balanced controls: training phase, body weight, selected date. */
+/* Balanced phase choices and date, without a separate weight field. */
 body.track-layout #trackMemberSelector { display:none; }
-#memberProfileHeader { border:0; box-shadow:none; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); gap:4px; padding:4px 8px; min-height:36px; }
+#memberProfileHeader { border:0; box-shadow:none; grid-template-columns:minmax(0,1fr) auto; gap:8px; padding:4px 6px; }
 #memberProfileHeader .track-profile-left,
 #memberProfileHeader .track-profile-right { display:contents; }
 #memberProfileHeader .track-profile-left h2 { display:none; }
-#memberProfileHeader .track-phase-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; justify-self:start; align-items:center; gap:1px; min-width:0; }
-#memberProfileHeader .track-phase-options button { min-width:0; min-height:28px; padding:4px 1px; font-size:8px; line-height:1.2; white-space:nowrap; }
+#memberProfileHeader .track-phase-options { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; align-items:center; gap:4px; min-width:0; }
+#memberProfileHeader .track-phase-options button { min-width:0; min-height:22px; padding:2px 3px; font-size:10px; line-height:1.2; border-radius:8px; white-space:nowrap; }
 #memberProfileHeader .track-phase-options button i { display:none; }
-#memberProfileHeader .track-bodyweight { justify-self:center; align-self:center; min-height:28px; gap:3px; padding:4px; font-size:11px; white-space:nowrap; }
-#memberProfileHeader .track-bodyweight input { width:5ch; min-width:5ch; max-width:5ch; field-sizing:fixed; text-align:center; padding:0; font-size:12px; line-height:18px; font-variant-numeric:tabular-nums; }
-#memberProfileHeader .track-date { position:relative; justify-self:start; justify-content:center; width:100%; max-width:180px; min-width:0; min-height:28px; padding:4px 8px; gap:6px; color:#6ee7b7; font-size:12px; font-weight:700; border-radius:8px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+#memberProfileHeader .track-date { position:relative; justify-self:end; justify-content:center; min-width:0; min-height:22px; padding:2px 8px; gap:6px; color:#6ee7b7; font-size:12px; font-weight:700; border-radius:8px; white-space:nowrap; font-variant-numeric:tabular-nums; }
 #memberProfileHeader .track-date input { position:absolute; inset:0; width:100%; height:100%; max-width:none; opacity:0; cursor:pointer; }
-#memberProfileHeader :is(.track-bodyweight,.track-date):focus-within,
+#memberProfileHeader .track-date:focus-within,
 #memberProfileHeader .track-phase-options button:focus-visible { outline:2px solid #6ee7b7; outline-offset:2px; }
-@media (max-width:400px) {
-  #memberProfileHeader { gap:4px; padding:4px 6px; }
-  #memberProfileHeader .track-bodyweight { padding:4px; gap:3px; }
-  #memberProfileHeader .track-date { padding:4px 6px; gap:4px; font-size:11px; }
-}
 @media (max-width:360px) {
-  #memberProfileHeader .track-date > i { display:none; }
-  #memberProfileHeader .track-phase-options { gap:1px; }
-  #memberProfileHeader .track-phase-options button { font-size:7px; letter-spacing:-.2px; }
+  #memberProfileHeader { grid-template-columns:minmax(0,1fr); gap:6px; }
+  #memberProfileHeader .track-date { width:100%; }
 }
-
 
 .light-mode #memberProfileHeader .track-date { color:#047857; }
 
@@ -291,7 +287,7 @@ body:not(.track-layout) #appContent .overview-module h2 { margin:0; font-size:16
 .overview-exercise-picker { width:100%; }
 .overview-strength-hint { margin-top:12px; }
 .overview-charts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
-body:not(.track-layout) #appContent .overview-charts > .bg-cardbg { min-width:0; padding:12px; border-radius:12px; box-shadow:none; background:var(--ui-bg); }
+body:not(.track-layout) #appContent .overview-charts > .bg-cardbg { min-width:0; padding:12px; border:0; border-radius:12px; box-shadow:none; background:var(--ui-panel); }
 .overview-consistency > div:first-child { border-color:var(--ui-border); }
 .overview-module :is(input,select,button):focus-visible { outline:2px solid var(--ui-accent) !important; outline-offset:3px; }
 @media (min-width:768px) { .overview-exercise-picker { width:320px; } }
@@ -314,8 +310,8 @@ body:not(.track-layout) #appContent .overview-charts > .bg-cardbg { min-width:0;
 #overviewWeightToggle { align-self:flex-start; margin-top:10px; }
 .overview-weight-chart-title { margin:0 0 8px; font-size:13px; font-weight:700; }
 #overviewWeightChart { min-width:0; }
-#overviewWeightChart .chart-container { height:240px; margin-top:8px; }
-.overview-weight-chart-panel { padding:12px; border:1px solid var(--ui-border); border-radius:12px; background:var(--ui-bg); }
+#overviewWeightChart .chart-container { height:300px; margin-top:8px; }
+.overview-weight-chart-panel { padding:12px; border:0; border-radius:12px; background:var(--ui-panel); }
 
 .overview-bodyweight.needs-weight { border-color:#facc15; background:#302a18; }
 .overview-weight-date { margin-top:8px; color:var(--ui-muted); font-size:12px; line-height:1.5; }
@@ -388,3 +384,22 @@ body:not(.track-layout) #appContent .overview-charts > .bg-cardbg { min-width:0;
   body:not(.track-layout) .management-page { width:100%; align-self:stretch; }
   .overview-modules, .overview-placeholder-row { pointer-events:auto; }
 }
+
+#memberExercisesContainer button:has(.fa-trash-can),
+#memberExercisesContainer button:has(.fa-xmark) { color:var(--ui-muted); }
+
+/* A thin outline lifts exercise names without outlining their input box. */
+#memberExercisesContainer [data-exercise-title] {
+  text-shadow:-.5px -.5px 0 #020617, .5px -.5px 0 #020617, -.5px .5px 0 #020617, .5px .5px 0 #020617, 0 1px 2px #02061780;
+}
+#memberExercisesContainer [data-exercise-title]::placeholder { text-shadow:none; }
+.light-mode #memberExercisesContainer [data-exercise-title] { text-shadow:0 0 .5px currentColor; }
+
+/* Suggested load status: weight changes, independent of rep changes. */
+#memberExercisesContainer .set-advice-status { min-height:24px; min-width:58px; padding:3px 7px; line-height:1; text-align:center; }
+#memberExercisesContainer .set-advice-status[data-load-state="hold"] { background:#172f50; color:#93c5fd; border-color:#345c89; }
+#memberExercisesContainer .set-advice-status[data-load-state="increase"] { background:#123b34; color:#6ee7b7; border-color:#2d7160; }
+#memberExercisesContainer .set-advice-status[data-load-state="decrease"] { background:#481f2b; color:#fda4af; border-color:#8b3f51; }
+.light-mode #memberExercisesContainer .set-advice-status[data-load-state="hold"] { background:#dbeafe; color:#1d4ed8; border-color:#93c5fd; }
+.light-mode #memberExercisesContainer .set-advice-status[data-load-state="increase"] { background:#d1fae5; color:#047857; border-color:#6ee7b7; }
+.light-mode #memberExercisesContainer .set-advice-status[data-load-state="decrease"] { background:#ffe4e6; color:#be123c; border-color:#fda4af; }

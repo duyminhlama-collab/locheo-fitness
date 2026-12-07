@@ -18,11 +18,11 @@ html:not(.light-mode) :is(.text-slate-300,.text-slate-400,.text-slate-500) { col
 html:not(.light-mode) #memberExercisesContainer :is(.text-amber-300,.text-indigo-300,.text-emerald-400) { color:var(--ui-accent); }
 html:not(.light-mode) #memberExercisesContainer [data-set-rm] { color:var(--ui-muted); }
 html:not(.light-mode) #memberExercisesContainer button:has(.fa-trash-can),
-html:not(.light-mode) #memberExercisesContainer button:has(.fa-xmark) { color:var(--ui-danger); }
+html:not(.light-mode) #memberExercisesContainer button:has(.fa-xmark) { color:var(--ui-muted); }
 html:not(.light-mode) #trackBottomActions > button { background:var(--ui-accent); color:var(--ui-bg); box-shadow:none; }
 html:not(.light-mode) #trackBottomActions select { background-color:var(--ui-input); background-image:none; color:var(--ui-text); border-color:var(--ui-border); }
 html:not(.light-mode) #mobileNavigationDock { background:var(--ui-bg); border-color:var(--ui-border); }
-html:not(.light-mode) .set-advice-grid { background:rgba(49,46,129,.4); border-color:rgba(99,102,241,.3); }
+html:not(.light-mode) .set-advice-grid { background:rgba(105,95,175,.30); border-color:rgba(139,132,200,.32); }
 html:not(.light-mode) .set-advice-row.is-suggestion > span,
 html:not(.light-mode) .set-advice-row.is-suggestion :is(.set-advice-rir,.set-advice-rm) { color:var(--ui-accent); }
 html:not(.light-mode) #memberTrendPanel details { background:var(--ui-panel); border-color:var(--ui-border); }
