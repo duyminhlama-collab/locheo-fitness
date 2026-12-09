@@ -43,9 +43,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
     <link rel="apple-touch-icon" href="./assets/icons/app-icon.png">
 
     <!-- Tailwind CSS CDN -->
-    <link rel="stylesheet" href="./assets/app.css?v=9fadb22a49b9">
-    <link rel="stylesheet" href="./assets/track-wheel.css?v=cba0bec9ce36">
-    <script defer src="./assets/track-wheel.js?v=9de539ef16a1"></script>
+    <link rel="stylesheet" href="./assets/app.css?v=22139f3248a8">
+    <link rel="stylesheet" href="./assets/track-wheel.css?v=b52c1b407d42">
+    <script defer src="./assets/track-wheel.js?v=2880aba79ccc"></script>
     <link rel="stylesheet" href="./assets/vendor/fontawesome/css/all.min.css?v=58c6906b737c">
     <script defer src="./assets/offline-storage.js?v=14fdc874c6e6"></script>
     <script defer src="./assets/vendor/chart-4.4.8.umd.js?v=e4cf4d144b22"></script>
@@ -191,8 +191,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             box-shadow: 0 0 8px rgba(129,140,248,0);
         }
     </style>
-    <link rel="stylesheet" href="./assets/ui-system.css?v=507b7407381c">
-    <link rel="stylesheet" href="./assets/theme-navy-mint.css?v=5f4c9f9a5418">
+    <link rel="stylesheet" href="./assets/ui-system.css?v=ae44f2dfb695">
+    <link rel="stylesheet" href="./assets/theme-navy-mint.css?v=904d5726b17f">
 </head>
 <body class="bg-darkbg text-slate-100 font-sans min-h-screen flex flex-col">
 
@@ -219,9 +219,6 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
     <header class="bg-slate-900 border-b border-cardborder sticky top-0 z-40 shadow-md">
         <div class="max-w-7xl mx-auto px-4 py-2.5 flex justify-between items-center">
             <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 bg-gradient-to-tr from-emerald-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg shadow-emerald-500/20">
-                    <i class="fa-solid fa-dumbbell text-slate-950 text-base"></i>
-                </div>
                 <div>
                     <h1 class="text-sm font-extrabold text-white tracking-wide flex items-center gap-1.5">
                         LOCHEOFITNESS
@@ -385,7 +382,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
     <!-- Trang Lịch tập -->
     <div id="schedulePage" class="management-page hidden">
         <div class="bg-cardbg border border-cardborder rounded-2xl w-full p-3 sm:p-5">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+            <div class="flex justify-between items-center pb-3 mb-4">
                 <h3 class="text-base font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-calendar-days text-indigo-400"></i> Lịch tập
                 </h3>
@@ -436,7 +433,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
     <!-- Trang Kho bài -->
     <div id="libraryPage" class="management-page hidden">
         <div class="library-page-content w-full">
-            <div class="flex justify-between items-center border-b border-slate-800 pb-3 mb-4">
+            <div class="flex justify-between items-center pb-3 mb-4">
                 <h3 class="text-base font-bold text-white flex items-center gap-2">
                     <i class="fa-solid fa-book-bookmark text-amber-400"></i> Kho bài tập
                 </h3>
@@ -1754,9 +1751,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                         </div>
                         
                         <div class="overview-exercise-picker">
-                            <label for="overviewExerciseInput" class="block mb-1.5 text-xs font-bold text-emerald-300">Chọn bài tập</label>
                             <div class="relative predictive-input-container">
-                                <input id="overviewExerciseInput" type="search" autocomplete="off" spellcheck="false" value="${escapeAttrValue(overviewSelectedExercise)}" placeholder="Gõ tên bài tập"
+                                <input id="overviewExerciseInput" aria-label="Chọn bài tập để so sánh sức mạnh" type="search" autocomplete="off" spellcheck="false" value="${escapeAttrValue(overviewSelectedExercise)}" placeholder="Gõ tên bài tập"
                                     onfocus="this.select(); filterOverviewExercises('')" oninput="filterOverviewExercises(this.value)" onkeydown="overviewExerciseKey(event)"
                                     onblur="this.value = overviewSelectedExercise; hideAllPredictiveDropdowns()"
                                     class="w-full bg-slate-900 border border-emerald-500/50 rounded-xl px-3 py-2.5 text-base font-bold text-white focus:outline-none focus:border-emerald-300">
@@ -2800,7 +2796,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const ex = log && log.exercises[exIndex];
             const linked = !!(ex && ex.transferFrom);
             return '<details ' + (linked ? 'open ' : '') + 'data-transfer-picker class="relative min-w-0 shrink group open:flex open:items-center open:gap-1.5"><summary onclick="toggleTransferPicker(event, \'' + member.id + '\', ' + exIndex + ')" aria-label="Đổi bài và transfer sức mạnh" title="Đổi bài và transfer sức mạnh" class="flex h-7 w-7 items-center justify-center cursor-pointer list-none rounded-lg border border-slate-700 bg-slate-900 text-indigo-300 hover:border-indigo-400/60 hover:bg-indigo-950/50 hover:text-indigo-200 focus-visible:outline-none transition-colors [&::-webkit-details-marker]:hidden"><svg class="transfer-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></summary>' +
-                '<div class="relative min-w-0 w-32 sm:w-44 predictive-input-container"><input type="text" aria-label="Bài muốn đổi sang" placeholder="Đổi sang bài…" value="' + escapeAttrValue(linked ? name : '') + '" autocomplete="off" class="w-full min-w-0 bg-slate-900 border border-indigo-500/40 rounded-lg px-2 py-1 text-xs text-white focus:outline-none " onfocus="filterTransferOptions(this, \'' + member.id + '\', ' + exIndex + ')" oninput="filterTransferOptions(this, \'' + member.id + '\', ' + exIndex + ')" onkeydown="if(event.key===\'Enter\'){event.preventDefault(); replaceExerciseWithTransfer(\'' + member.id + '\', ' + exIndex + ', this.value)}else if(event.key===\'Escape\'){this.nextElementSibling.classList.add(\'hidden\')}" >' +
+                '<div class="relative min-w-0 w-32 sm:w-44 predictive-input-container"><input type="text" aria-label="Bài muốn đổi sang" placeholder="switch to..." value="' + escapeAttrValue(linked ? name : '') + '" autocomplete="off" class="w-full min-w-0 bg-slate-900 border border-indigo-500/40 rounded-lg px-2 py-1 text-xs text-white focus:outline-none " onfocus="filterTransferOptions(this, \'' + member.id + '\', ' + exIndex + ')" oninput="filterTransferOptions(this, \'' + member.id + '\', ' + exIndex + ')" onkeydown="if(event.key===\'Enter\'){event.preventDefault(); replaceExerciseWithTransfer(\'' + member.id + '\', ' + exIndex + ', this.value)}else if(event.key===\'Escape\'){this.nextElementSibling.classList.add(\'hidden\')}" >' +
                 '<div class="hidden absolute top-full right-0 mt-1 w-52 max-w-[75vw] bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 max-h-48 overflow-y-auto" data-transfer-options></div></div></details>';
         }
 
@@ -3876,7 +3872,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                                 <thead>
                                     <tr class="text-xs text-slate-400 uppercase">
                                         <th class="pb-1 w-7 font-semibold" aria-label="Số thứ tự set"></th>
-                                        <th class="pb-1 font-semibold">${isBodyweightExercise(ex.name) ? 'TẠ THÊM' : 'TẠ'}</th>
+                                        <th class="pb-1 font-semibold">${isBodyweightExercise(ex.name) ? 'ADDED WEIGHT' : 'WEIGHT'}</th>
                                         <th class="pb-1 font-semibold">REPS</th>
                                         <th class="pb-1 w-12 font-semibold text-center" title="Reps in reserve - số rep còn dư. Mặc định 0 = tập tới giới hạn">RIR</th>
                                         <th class="pb-1 w-[3.75rem] font-semibold" title="e1RM trung bình Epley, Brzycki và Lander; rep hiệu dụng = Rep + RIR < 37">1RM</th>
@@ -4519,7 +4515,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             WEEKDAYS.forEach(day => {
                 const currentRoutineId = schedule[day.key] || '';
                 html += `
-                    <div class="bg-slate-900 border border-slate-800 p-2 rounded-xl space-y-1">
+                    <div class="bg-transparent p-2 rounded-xl space-y-1">
                         <label class="block text-[11px] font-bold text-slate-300">${day.name}</label>
                         <select onchange="updateWeeklySchedule('${day.key}', this.value)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-indigo-300 font-semibold focus:outline-none">
                             <option value="">(Nghỉ / Tự chọn)</option>

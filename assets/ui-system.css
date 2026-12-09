@@ -186,8 +186,9 @@ body:not(.track-layout) #appContent h3 i { margin-right:4px; }
 #memberTrendPanel details > div { position:absolute; top:100%; left:-1px; right:-1px; max-height:24dvh; overflow-y:auto; background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:0 0 10px 10px; box-shadow:0 12px 24px #02061740; }
 #memberTrendPanel details > div { scrollbar-width:none; }
 #memberTrendPanel details > div::-webkit-scrollbar { display:none; }
-/* Advice stays visible before focus and after leaving an input. */
-[data-exercise-index] > .entry-suggestions { display:grid; grid-template-rows:1fr; }
+/* Show load advice only while a set value is being edited. */
+[data-exercise-index] > .entry-suggestions { display:none; }
+[data-exercise-index]:has(tbody input:focus) > .entry-suggestions { display:grid; grid-template-rows:1fr; }
 #trackMemberSelector button { background:transparent; color:var(--member-color); border-color:var(--member-color); box-shadow:none; }
 
 .light-mode #trackMemberSelector button { background:transparent; color:var(--member-color); border-color:var(--member-color); }

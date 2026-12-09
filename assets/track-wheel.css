@@ -157,9 +157,9 @@ body.track-layout, #memberExercisesContainer.track-deck, .track-deck > [data-exe
     #mobileNavigationDock button[data-page]::after { transition: none; }
 }
 /* Vertical native carousel; tall cards scroll in the same surface as the list. */
-#memberExercisesContainer.track-deck { display:flex; flex-direction:column; align-items:stretch; gap:12px; overflow-x:hidden; overflow-y:auto; scroll-snap-type:y mandatory; scroll-padding-block:8px; padding:8px 5% 12px; overscroll-behavior-y:contain; touch-action:pan-y; scrollbar-width:none; }
+#memberExercisesContainer.track-deck { display:flex; flex-direction:column; align-items:stretch; gap:12px; overflow-x:hidden; overflow-y:auto; scroll-snap-type:y mandatory; scroll-padding-block:8px; padding:8px 5%; overscroll-behavior-y:contain; touch-action:pan-y; scrollbar-width:none; }
 #memberExercisesContainer.track-deck::-webkit-scrollbar { display:none; }
-#memberExercisesContainer.track-deck::before, #memberExercisesContainer.track-deck::after { content:""; flex:0 0 calc(50% - 20px); pointer-events:none; }
+#memberExercisesContainer.track-deck::before, #memberExercisesContainer.track-deck::after { content:""; flex:0 0 0; pointer-events:none; }
 #memberExercisesContainer.track-deck > [data-exercise-index] { flex:0 0 auto; min-height:0; max-height:none; overflow:visible; scroll-snap-align:start; scroll-margin-top:var(--track-card-inset,0px); scroll-snap-stop:always; touch-action:pan-y; margin:0; translate:none; transform:none; opacity:.42; transition:opacity 140ms ease; }
 #memberExercisesContainer.track-deck > .track-active { opacity:1; }
 #trackMemberSelector { border:0; background:transparent; box-shadow:none; padding:0; }
@@ -167,3 +167,6 @@ body.track-layout, #memberExercisesContainer.track-deck, .track-deck > [data-exe
 .track-profile-left h2 { display:none; }
 .track-profile-left #trackMemberSelector { order:-1; }
 @media(prefers-reduced-motion:reduce){#memberExercisesContainer.track-deck > [data-exercise-index]{transition:none;}}
+
+#memberExercisesContainer.track-deck::before { flex-basis:var(--track-leading,0px); }
+#memberExercisesContainer.track-deck::after { flex-basis:var(--track-trailing,0px); }

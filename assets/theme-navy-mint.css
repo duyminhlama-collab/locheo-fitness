@@ -1,8 +1,8 @@
 /* Navy + mint trial palette. Light appearance and member identity stay independent. */
 :root:not(.light-mode) {
-  --ui-bg:#0B1220; --ui-panel:#162235; --ui-input:#101A2A;
+  --ui-bg:#0B1018; --ui-panel:#141D2B; --ui-input:#1C2838;
   --ui-border:#334155; --ui-accent:#34D399; --ui-accent-soft:#123A32;
-  --ui-text:#F1F5F9; --ui-muted:#A8B5C7; --ui-warning:#FBBF24; --ui-danger:#F87171;
+  --ui-text:#F1F5F9; --ui-muted:#A8B5C7; --ui-warning:#FBBF24; --ui-danger:#FB7185;
 }
 html:not(.light-mode) body.bg-darkbg { background:var(--ui-bg); color:var(--ui-text); }
 html:not(.light-mode) body > header,html:not(.light-mode) body > header + div { background:var(--ui-bg); }
@@ -22,6 +22,47 @@ html:not(.light-mode) #memberExercisesContainer button:has(.fa-xmark) { color:va
 html:not(.light-mode) #trackBottomActions > button { background:var(--ui-accent); color:var(--ui-bg); box-shadow:none; }
 html:not(.light-mode) #trackBottomActions select { background-color:var(--ui-input); background-image:none; color:var(--ui-text); border-color:var(--ui-border); }
 html:not(.light-mode) #mobileNavigationDock { background:var(--ui-bg); border-color:var(--ui-border); }
+/* The dock retains its per-tab colors from track-wheel.css. */
+html:not(.light-mode) .management-page :is(.text-amber-300,.text-amber-400,.text-indigo-300,.text-indigo-400) { color:var(--ui-text); }
+html:not(.light-mode) .management-page :is(h3,h4) i { color:var(--ui-accent); }
+html:not(.light-mode) #libraryPage .space-y-3:has(#libNewExName),
+html:not(.light-mode) #libraryPage #libraryCategories > div { background:var(--ui-panel); border-color:var(--ui-border); }
+html:not(.light-mode) .management-page select { background-color:var(--ui-input); color:var(--ui-text); border-color:var(--ui-border); }
+html:not(.light-mode) body #libNewExCategory {
+  color:var(--ui-text);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23A8B5C7' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+html:not(.light-mode) .management-page :is(button.bg-amber-400,button.bg-emerald-600),
+html:not(.light-mode) body > header + div button.bg-gradient-to-r {
+  background:var(--ui-accent); color:var(--ui-bg); box-shadow:none;
+}
+html:not(.light-mode) .management-page :is(button.bg-amber-400,button.bg-emerald-600):hover,
+html:not(.light-mode) #trackBottomActions > button:hover { background:#6EE7B7; }
+/* Deeper mint for the workout screen. */
+html:not(.light-mode) #trackMemberContent { --ui-accent:#10B981; }
+/* Slightly recessed inputs within workout cards. */
+html:not(.light-mode) #memberExercisesContainer { --ui-input:#101824; }
+html:not(.light-mode) #trackMemberContent #trackBottomActions > button:hover { background:#34D399; }
+html:not(.light-mode) #memberExercisesContainer button[data-add-set] { color:#FFFFFF; }
+html:not(.light-mode) #memberExercisesContainer input.text-amber-300,
+html:not(.light-mode) #memberExercisesContainer .set-advice-row .set-advice-rir { color:#FDE68A; }
+html:not(.light-mode) #memberExercisesContainer.track-deck > [data-exercise-index].track-active {
+  border-color:transparent !important;
+  box-shadow:inset 0 0 0 .5px #34D399,0 4px 10px #02061780 !important;
+}
+/* Restore the library's amber identity while retaining the current surfaces. */
+html:not(.light-mode) #libraryPage { --ui-accent:#FBBF24; }
+html:not(.light-mode) #libraryPage :is(.text-amber-300,.text-amber-400) { color:#FCD34D; }
+html:not(.light-mode) #libraryPage .space-y-3:has(#libNewExName) { border-color:#FBBF24B3; }
+html:not(.light-mode) body #libraryPage #libNewExCategory {
+  color:#FCD34D;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23fcd34d' stroke-width='1.5'/%3E%3C/svg%3E");
+}
+html:not(.light-mode) #libraryPage button.bg-amber-400:hover { background:#FCD34D; }
+html:not(.light-mode) #libraryPage input[type=checkbox] { accent-color:var(--ui-accent); }
+html:not(.light-mode) :is(button,input,select,textarea,summary):focus-visible {
+  outline:2px solid var(--ui-accent) !important; outline-offset:2px;
+}
 html:not(.light-mode) .set-advice-grid { background:rgba(105,95,175,.30); border-color:rgba(139,132,200,.32); }
 html:not(.light-mode) .set-advice-row.is-suggestion > span,
 html:not(.light-mode) .set-advice-row.is-suggestion :is(.set-advice-rir,.set-advice-rm) { color:var(--ui-accent); }
@@ -29,3 +70,71 @@ html:not(.light-mode) #memberTrendPanel details { background:var(--ui-panel); bo
 html:not(.light-mode) #memberExercisesContainer details[data-transfer-picker] > summary { background:var(--ui-input); color:var(--ui-muted); border-color:var(--ui-border); box-shadow:none; }
 
 html #memberTrendPanel details[open],html #memberTrendPanel details[open] > div { border-color:#000; box-shadow:0 0 0 1px #000; }
+
+/* Raised field surfaces distinguish editable content from cards. */
+html:not(.light-mode) body input:not([data-exercise-title]):not([aria-label="Bài muốn đổi sang"]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=hidden]):not([type=color]):not([type=file]):not([readonly]):not(:disabled),
+html:not(.light-mode) body textarea:not([readonly]):not(:disabled) { background-color:var(--ui-input) !important; }
+
+/* Exercise names read as editable headings on the card surface. */
+html body [data-exercise-title] {
+  background:transparent !important;
+  border:0 !important;
+  border-radius:0;
+  box-shadow:none !important;
+  padding:4px 0;
+  font-family:Impact, "Arial Narrow", Arial, sans-serif;
+  font-size:24px !important;
+  line-height:32px !important;
+  font-weight:400;
+  letter-spacing:0.5px;
+  text-shadow:none !important;
+}
+html body input[data-exercise-title]:focus {
+  outline:none;
+  box-shadow:0 1px 0 var(--ui-accent) !important;
+}
+
+/* Give the destination its own title row so both exercise names remain readable. */
+html body [data-exercise-index] > div:first-child > div:first-child:has(details[data-transfer-picker][open]) { flex-wrap:wrap; row-gap:4px; }
+html body [data-exercise-index] > div:first-child > div:first-child:has(details[data-transfer-picker][open]) > :first-child { flex-basis:100%; max-width:none; }
+html body details[data-transfer-picker][open] { flex:1 1 100%; width:100%; gap:8px; }
+html body details[data-transfer-picker] > summary { width:36px; height:36px; flex-shrink:0; border:0; background:transparent !important; box-shadow:none; }
+html body details[data-transfer-picker][open] > .predictive-input-container { flex:1; width:auto; min-width:0; }
+html body details[data-transfer-picker] input[aria-label="Bài muốn đổi sang"] {
+  background:transparent !important; border:0; border-radius:0; padding:4px 0;
+  font-family:Impact, "Arial Narrow", Arial, sans-serif;
+  font-size:24px !important; line-height:32px !important; font-weight:400; letter-spacing:.5px;
+  color:var(--ui-accent); box-shadow:none;
+}
+html body details[data-transfer-picker] input:focus { box-shadow:0 1px 0 var(--ui-accent); }
+html body details[data-transfer-picker] [data-transfer-options] { width:100%; max-width:none; min-width:0; }
+html body details[data-transfer-picker] .exercise-option { min-height:44px; white-space:normal; }
+
+/* The original name becomes a secondary heading while choosing a replacement. */
+html body [data-exercise-index]:has(details[data-transfer-picker][open]) [data-exercise-title] {
+  font-size:14px !important;
+  line-height:20px !important;
+  padding:2px 0;
+  color:var(--ui-muted);
+}
+html body details[data-transfer-picker] input::placeholder {
+  font-family:Impact, "Arial Narrow", Arial, sans-serif;
+  font-weight:400;
+  letter-spacing:normal;
+}
+
+/* The title sits directly on the card without a dividing rule. */
+html body [data-exercise-index] > div:first-child { border-bottom:0; }
+
+/* Lift the old title into its compact position when opening Switch. */
+@keyframes transfer-title-lift {
+  from { transform:translateY(8px) scale(1.714286); }
+  to { transform:translateY(0) scale(1); }
+}
+html body [data-exercise-index]:has(details[data-transfer-picker][open]) [data-exercise-title] {
+  transform-origin:left top;
+  animation:transfer-title-lift 260ms cubic-bezier(.2,.7,.2,1) both;
+}
+@media (prefers-reduced-motion:reduce) {
+  html body [data-exercise-index]:has(details[data-transfer-picker][open]) [data-exercise-title] { animation:none; }
+}
