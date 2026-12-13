@@ -42,7 +42,23 @@ html.exercise-reordering, html.exercise-reordering * {
 }
 
 .track-deck > [data-exercise-index] { border-color: transparent !important; box-shadow: 0 4px 10px #02061780 !important; transition: none; }
-.track-deck > [data-exercise-index].track-active { z-index: 3; border-color:#5b9c8b !important; }
+.track-deck > [data-exercise-index].track-active { z-index: 3; }
+/* Keep the selection ring independent of card opacity and movement. */
+#memberExercisesContainer.track-deck > [data-exercise-index]::after {
+    content:""; position:absolute; inset:-1px; border-radius:inherit;
+    pointer-events:none; box-shadow:inset 0 0 0 1px #34d399;
+    opacity:0; transition:opacity 180ms ease-in-out;
+}
+.light-mode #memberExercisesContainer.track-deck > [data-exercise-index]::after {
+    box-shadow:inset 0 0 0 1px #059669;
+}
+#memberExercisesContainer.track-deck > [data-exercise-index].track-active::after { opacity:1; }
+#memberExercisesContainer.track-deck[data-deleting="exit"] > [data-exercise-index].track-active::after {
+    opacity:0; transition-duration:60ms;
+}
+@media (prefers-reduced-motion: reduce) {
+    #memberExercisesContainer.track-deck > [data-exercise-index]::after { transition:none; }
+}
 
 @media (max-width: 639px) {
     body.track-layout { padding-bottom: var(--mobile-dock-height); }
@@ -157,11 +173,27 @@ body.track-layout, #memberExercisesContainer.track-deck, .track-deck > [data-exe
     #mobileNavigationDock button[data-page]::after { transition: none; }
 }
 /* Vertical native carousel; tall cards scroll in the same surface as the list. */
-#memberExercisesContainer.track-deck { display:flex; flex-direction:column; align-items:stretch; gap:12px; overflow-x:hidden; overflow-y:auto; scroll-snap-type:y mandatory; scroll-padding-block:8px; padding:8px 5%; overscroll-behavior-y:contain; touch-action:pan-y; scrollbar-width:none; }
+#memberExercisesContainer.track-deck { display:flex; flex-direction:column; align-items:stretch; gap:12px; overflow-x:hidden; overflow-y:auto; scroll-snap-type:y mandatory; scroll-padding-block:8px; padding:8px max(8px,2.5%); overscroll-behavior-y:contain; touch-action:pan-y; scrollbar-width:none; }
 #memberExercisesContainer.track-deck::-webkit-scrollbar { display:none; }
 #memberExercisesContainer.track-deck::before, #memberExercisesContainer.track-deck::after { content:""; flex:0 0 0; pointer-events:none; }
 #memberExercisesContainer.track-deck > [data-exercise-index] { flex:0 0 auto; min-height:0; max-height:none; overflow:visible; scroll-snap-align:start; scroll-margin-top:var(--track-card-inset,0px); scroll-snap-stop:always; touch-action:pan-y; margin:0; translate:none; transform:none; opacity:.42; transition:opacity 140ms ease; }
 #memberExercisesContainer.track-deck > .track-active { opacity:1; }
+#memberExercisesContainer[data-swiping]:not([data-deleting]) > [data-exercise-index],
+#memberExercisesContainer[data-swiping]:not([data-deleting]) > [data-exercise-index]::after { transition:none; }
+#memberExercisesContainer.track-deck:not([data-deleting]) > [data-exercise-index][data-blending] {
+    opacity:var(--swipe-opacity); transition:none;
+}
+#memberExercisesContainer.track-deck:not([data-deleting]) > [data-exercise-index][data-blending]::after {
+    opacity:var(--swipe-ring); transition:none;
+}
+#memberExercisesContainer[data-instant-selection] > [data-exercise-index] { transition:none; }
+#memberExercisesContainer[data-deleting] { overflow-anchor:none; touch-action:none; }
+#memberExercisesContainer[data-deleting="exit"] > [data-exercise-index] { pointer-events:none; }
+/* Pass touches on dimmed cards through to the native scrolling surface. */
+#memberExercisesContainer.track-deck > [data-exercise-index]:not(.track-active),
+#memberExercisesContainer.track-deck > [data-exercise-index]:not(.track-active) * {
+    pointer-events: none !important;
+}
 #trackMemberSelector { border:0; background:transparent; box-shadow:none; padding:0; }
 #trackMemberSelector > div:first-child,#trackMemberSelector > div:nth-child(2) { display:none; }
 .track-profile-left h2 { display:none; }

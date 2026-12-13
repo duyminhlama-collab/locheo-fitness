@@ -1,0 +1,76 @@
+/* Touch feedback never changes the size of the hit target. */
+body button:enabled:active { opacity:.72; }
+@media (prefers-reduced-motion:no-preference) {
+  body button:enabled { transition:opacity 150ms ease,background-color 150ms ease,color 150ms ease; }
+  body button:enabled:active { transition-duration:65ms; }
+  #mobileNavigationDock [aria-current="page"] i { animation:tab-arrive 220ms ease-out; }
+  @keyframes tab-arrive { from { scale:.9 } 60% { scale:1.06 } to { scale:1 } }
+}
+.sheet-grip { display:none; }
+#settingsDialog .sheet-grip:focus-visible { outline:none !important; }
+#settingsDialog .sheet-grip:focus-visible::before { opacity:1; }
+#restOptions:not([hidden]) {display:flex; align-items:center; gap:8px;}
+#restOptions span {margin-right:auto;}
+#restDuration {width:78px; text-align:center;}
+body #settingsDialog.workout-sheet[data-rest-editing] {
+  bottom:var(--rest-bottom);
+  max-height:var(--rest-height);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+#chooseRoutine {display:none;}
+#routineDialog {margin:auto; width:min(420px,100%); padding:20px; background:var(--ui-panel); color:inherit;
+  border-radius:18px; border:1px solid var(--ui-border);}
+#routineDialog::backdrop {background:#02061799;}
+.routine-choice {display:flex; width:100%; min-height:52px; align-items:center; justify-content:space-between;
+  border-top:1px solid var(--ui-border); gap:12px; text-align:left; font-weight:600; overflow-wrap:anywhere;}
+.routine-choice span {font-size:13px; color:var(--ui-muted); white-space:nowrap;}
+html.light-mode #mobileNavigationDock button[aria-current="page"] span {color:#047857;}
+@media(max-width:639px) {
+  #trackBottomActions #chooseRoutine {display:block; text-align:left; padding-left:12px;
+    color:var(--ui-text); background:var(--ui-input); border-color:var(--ui-border);}
+  .light-mode #trackBottomActions #chooseRoutine {background:#edf0f6; color:#334155; border-color:#bdc9d7;}
+  #trackBottomActions #chooseRoutine + select {display:none;}
+  body .sheet-layer { align-items:flex-end; padding:0; }
+  body .sheet-layer > .workout-sheet, body #settingsDialog.workout-sheet, body #routineDialog.workout-sheet {
+    width:100%; max-width:100%; max-height:90dvh; overflow-y:auto;
+    overscroll-behavior:contain; padding:0 20px calc(20px + env(safe-area-inset-bottom));
+    margin:auto 0 0; border-radius:22px 22px 0 0;
+  }
+  .workout-sheet .sheet-grip {
+    display:grid; place-items:center; width:100%; height:36px; touch-action:none;
+    background:transparent; border:0; cursor:grab;
+  }
+  .sheet-grip::before {content:''; width:38px; height:5px; border-radius:8px; background:var(--ui-muted); opacity:.65;}
+  @supports (backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px)) {
+    html:not(.light-mode) body #mobileNavigationDock { background:rgb(9 17 29 / 90%); }
+    html.light-mode body #mobileNavigationDock { background:rgb(255 255 255 / 90%); }
+    body #mobileNavigationDock { -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px); }
+  }
+}
+#workoutUndo:not([hidden]) {
+  position:fixed; z-index:48; bottom:calc(var(--mobile-dock-height,60px) + 58px);
+  left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:14px;
+  padding:2px 14px; border-radius:14px; background:var(--ui-panel); color:var(--ui-text);
+  box-shadow:0 6px 22px #0003; border:1px solid var(--ui-border); white-space:nowrap; font-size:13px;
+}
+.undo-action { min-height:44px; font-weight:700; color:#5eead4; }
+.light-mode #workoutUndo { color:#1e293b; }
+.light-mode .undo-action { color:#047857; }
+.swipe-delete { position:fixed; z-index:42; width:74px; height:44px; border-radius:12px;
+  background:#be123c; color:white; font-size:13px; font-weight:700; }
+.workout-status { display:flex; align-items:center; justify-content:space-between; min-height:24px; }
+#restDuration { background:var(--ui-panel); border:1px solid var(--ui-border); border-radius:10px;
+  font-size:16px; padding:8px; min-height:44px; color:inherit; }
+#restClock:not([hidden]) { display:flex; align-items:center; margin-right:4%; gap:6px;
+  font-size:12px; font-weight:700; font-variant-numeric:tabular-nums; color:#5eead4; }
+#restClock button { min-height:32px; min-width:44px; padding:0 5px; border-radius:8px; background:#14b8a61c; }
+.light-mode #restClock { color:#047857; }
+@media(max-width:359px) {
+  #restClock:not([hidden]) {gap:2px; margin-right:0;}
+}
+#memberExercisesContainer tr[data-complete] {background:#14b8a614;}
+#memberExercisesContainer tr[data-complete] input:not(:focus) {border-color:#14b8a670;}
+@media(prefers-reduced-motion:no-preference){
+  #memberExercisesContainer tbody tr {transition:background-color 180ms ease;}
+}

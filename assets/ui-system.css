@@ -138,7 +138,7 @@ body:not(.track-layout) #appContent h3 i { margin-right:4px; }
 
 .track-profile .track-bodyweight,.track-profile .track-date { background:transparent; border-color:#334155; color:#b8c5d6; }
 .track-profile-right button { box-shadow:none; opacity:1; }
-#trackExercisePosition { color:var(--ui-muted); font-size:12px; font-weight:600; padding:3px 5%; }
+#trackExercisePosition { color:var(--ui-muted); font-size:12px; font-weight:600; padding:3px max(8px,2.5%); }
 #settingsDialog { width:min(360px,calc(100% - 32px)); margin:auto; padding:20px; border:1px solid var(--ui-border); border-radius:18px; background:var(--ui-panel); color:inherit; box-shadow:0 16px 60px #0005; }
 #settingsDialog::backdrop { background:#02061799; }
 .settings-heading,.settings-option { display:flex; align-items:center; justify-content:space-between; gap:16px; }
@@ -170,7 +170,7 @@ body:not(.track-layout) #appContent h3 i { margin-right:4px; }
 .light-mode #mobileNavigationDock button[aria-current="page"] { background:#d9f4e9; color:#047857; }
 .light-mode button[class*="bg-emerald-6"],.light-mode button[class*="bg-gradient-"] { color:white; }
 .light-mode [id$="Modal"] { background-color:#1e293b80; }
-.light-mode .track-deck > [data-exercise-index] { box-shadow:0 0 0 1px rgba(5,150,105,var(--selection-opacity,0)),0 3px 12px #33415512 !important; }
+.light-mode .track-deck > [data-exercise-index] { box-shadow:0 3px 12px #33415512 !important; }
 .light-mode body.bg-darkbg { background:var(--ui-bg); }
 
 .light-mode #memberExercisesContainer textarea { background:#f5f7fa !important; }
@@ -388,13 +388,6 @@ body:not(.track-layout) #appContent .overview-charts > .bg-cardbg { min-width:0;
 
 #memberExercisesContainer button:has(.fa-trash-can),
 #memberExercisesContainer button:has(.fa-xmark) { color:var(--ui-muted); }
-
-/* A thin outline lifts exercise names without outlining their input box. */
-#memberExercisesContainer [data-exercise-title] {
-  text-shadow:-.5px -.5px 0 #020617, .5px -.5px 0 #020617, -.5px .5px 0 #020617, .5px .5px 0 #020617, 0 1px 2px #02061780;
-}
-#memberExercisesContainer [data-exercise-title]::placeholder { text-shadow:none; }
-.light-mode #memberExercisesContainer [data-exercise-title] { text-shadow:0 0 .5px currentColor; }
 
 /* Suggested load status: weight changes, independent of rep changes. */
 #memberExercisesContainer .set-advice-status { min-height:24px; min-width:58px; padding:3px 7px; line-height:1; text-align:center; }

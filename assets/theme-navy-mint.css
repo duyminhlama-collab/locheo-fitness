@@ -1,6 +1,6 @@
 /* Navy + mint trial palette. Light appearance and member identity stay independent. */
 :root:not(.light-mode) {
-  --ui-bg:#0B1018; --ui-panel:#141D2B; --ui-input:#1C2838;
+  --ui-bg:#070B10; --ui-panel:#141D2B; --ui-input:#1C2838;
   --ui-border:#334155; --ui-accent:#34D399; --ui-accent-soft:#123A32;
   --ui-text:#F1F5F9; --ui-muted:#A8B5C7; --ui-warning:#FBBF24; --ui-danger:#FB7185;
 }
@@ -46,10 +46,6 @@ html:not(.light-mode) #trackMemberContent #trackBottomActions > button:hover { b
 html:not(.light-mode) #memberExercisesContainer button[data-add-set] { color:#FFFFFF; }
 html:not(.light-mode) #memberExercisesContainer input.text-amber-300,
 html:not(.light-mode) #memberExercisesContainer .set-advice-row .set-advice-rir { color:#FDE68A; }
-html:not(.light-mode) #memberExercisesContainer.track-deck > [data-exercise-index].track-active {
-  border-color:transparent !important;
-  box-shadow:inset 0 0 0 .5px #34D399,0 4px 10px #02061780 !important;
-}
 /* Restore the library's amber identity while retaining the current surfaces. */
 html:not(.light-mode) #libraryPage { --ui-accent:#FBBF24; }
 html:not(.light-mode) #libraryPage :is(.text-amber-300,.text-amber-400) { color:#FCD34D; }
@@ -89,6 +85,12 @@ html body [data-exercise-title] {
   letter-spacing:0.5px;
   text-shadow:none !important;
 }
+#memberExercisesContainer :is([data-exercise-title],input[aria-label="Bài muốn đổi sang"]) {
+  text-shadow:0 0 4px #ffffff70,0 0 12px #ffffff40 !important;
+}
+#memberExercisesContainer :is([data-exercise-title],input[aria-label="Bài muốn đổi sang"])::placeholder {
+  text-shadow:none !important;
+}
 html body input[data-exercise-title]:focus {
   outline:none;
   box-shadow:0 1px 0 var(--ui-accent) !important;
@@ -97,10 +99,17 @@ html body input[data-exercise-title]:focus {
 /* Give the destination its own title row so both exercise names remain readable. */
 html body [data-exercise-index] > div:first-child > div:first-child:has(details[data-transfer-picker][open]) { flex-wrap:wrap; row-gap:4px; }
 html body [data-exercise-index] > div:first-child > div:first-child:has(details[data-transfer-picker][open]) > :first-child { flex-basis:100%; max-width:none; }
-html body details[data-transfer-picker][open] { flex:1 1 100%; width:100%; gap:8px; }
+html body details[data-transfer-picker][open] {
+  display:block; position:relative; flex:1 1 100%; width:100%; min-width:0;
+  box-sizing:border-box; padding-left:44px;
+}
+html body details[data-transfer-picker][open] > summary {
+  position:absolute; left:0; top:50%; transform:translateY(-50%);
+}
 html body details[data-transfer-picker] > summary { width:36px; height:36px; flex-shrink:0; border:0; background:transparent !important; box-shadow:none; }
-html body details[data-transfer-picker][open] > .predictive-input-container { flex:1; width:auto; min-width:0; }
+html body details[data-transfer-picker][open] > .predictive-input-container { width:100%; min-width:0; max-width:none; }
 html body details[data-transfer-picker] input[aria-label="Bài muốn đổi sang"] {
+  display:block; width:100%; max-width:none;
   background:transparent !important; border:0; border-radius:0; padding:4px 0;
   font-family:Impact, "Arial Narrow", Arial, sans-serif;
   font-size:24px !important; line-height:32px !important; font-weight:400; letter-spacing:.5px;
