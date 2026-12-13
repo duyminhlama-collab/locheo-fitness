@@ -68,7 +68,7 @@ html:not(.light-mode) #memberExercisesContainer details[data-transfer-picker] > 
 html #memberTrendPanel details[open],html #memberTrendPanel details[open] > div { border-color:#000; box-shadow:0 0 0 1px #000; }
 
 /* Raised field surfaces distinguish editable content from cards. */
-html:not(.light-mode) body input:not([data-exercise-title]):not([aria-label="Bài muốn đổi sang"]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=hidden]):not([type=color]):not([type=file]):not([readonly]):not(:disabled),
+html:not(.light-mode) body input:not([data-exercise-title]):not([data-transfer-input]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=reset]):not([type=hidden]):not([type=color]):not([type=file]):not([readonly]):not(:disabled),
 html:not(.light-mode) body textarea:not([readonly]):not(:disabled) { background-color:var(--ui-input) !important; }
 
 /* Exercise names read as editable headings on the card surface. */
@@ -85,10 +85,10 @@ html body [data-exercise-title] {
   letter-spacing:0.5px;
   text-shadow:none !important;
 }
-#memberExercisesContainer :is([data-exercise-title],input[aria-label="Bài muốn đổi sang"]) {
+#memberExercisesContainer :is([data-exercise-title],input[data-transfer-input]) {
   text-shadow:0 0 4px #ffffff70,0 0 12px #ffffff40 !important;
 }
-#memberExercisesContainer :is([data-exercise-title],input[aria-label="Bài muốn đổi sang"])::placeholder {
+#memberExercisesContainer :is([data-exercise-title],input[data-transfer-input])::placeholder {
   text-shadow:none !important;
 }
 html body input[data-exercise-title]:focus {
@@ -108,7 +108,7 @@ html body details[data-transfer-picker][open] > summary {
 }
 html body details[data-transfer-picker] > summary { width:36px; height:36px; flex-shrink:0; border:0; background:transparent !important; box-shadow:none; }
 html body details[data-transfer-picker][open] > .predictive-input-container { width:100%; min-width:0; max-width:none; }
-html body details[data-transfer-picker] input[aria-label="Bài muốn đổi sang"] {
+html body details[data-transfer-picker] input[data-transfer-input] {
   display:block; width:100%; max-width:none;
   background:transparent !important; border:0; border-radius:0; padding:4px 0;
   font-family:Impact, "Arial Narrow", Arial, sans-serif;

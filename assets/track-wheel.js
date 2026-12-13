@@ -104,7 +104,7 @@ function init(){
    if(distance<best){best=distance;active=i;}
  }
  blendRings(editIndex>=0 ? ranges[editIndex].top : center);
- const counter=document.getElementById('trackExercisePosition');const label=cards.length?'Bài '+(active+1)+'/'+cards.length:'Chưa có bài tập';if(counter&&counter.textContent!==label)counter.textContent=label;
+ const counter=document.getElementById('trackExercisePosition');const label=cards.length?tr('Bài')+' '+(active+1)+'/'+cards.length:tr('Chưa có bài tập');if(counter&&counter.textContent!==label)counter.textContent=label;
  const range=ranges[active];
  offset=range?Math.max(0,Math.min(range.end,center)-range.top):0;
  const current=cards[active];

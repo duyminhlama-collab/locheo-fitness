@@ -52,12 +52,12 @@
     const visible=clock && byId('memberExercisesContainer')?.dataset.positionKey===rest.context;
     if (clock) clock.hidden=!visible;
     if (!left) {
-      if(visible && Date.now()-rest.end < 10000) showToast('Hết giờ nghỉ');
+      if(visible && Date.now()-rest.end < 10000) showToast(tr('Hết giờ nghỉ'));
       stopClock();
       return;
     }
     if (visible) {
-      clock.querySelector('[role=timer]').textContent='Nghỉ '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+      clock.querySelector('[role=timer]').textContent=tr('Nghỉ')+' '+Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
     }
     tick=setTimeout(drawClock,visible ? Math.max(30,rest.end-Date.now()-(left-1)*1000) : left*1000);
   }
@@ -156,6 +156,13 @@
   undo.hidden = true;
   undo.setAttribute('role','status');
   document.body.append(undo);
+  window.addEventListener('lcf-language',()=>{
+    if (rest) drawClock();
+    if (!undo.hidden) {
+      undo.firstChild.nodeValue = tr(undo.dataset.message);
+      undo.querySelector('.undo-action').textContent = tr('Hoàn tác');
+    }
+  });
   function positionUndo() {
     const viewport = window.visualViewport;
     if (undo.hidden || !viewport) return;
@@ -174,8 +181,9 @@
     const isSet = Number.isInteger(setIndex);
     if (sourceSet && (sourceSet===item || item.sets?.includes(sourceSet))) stopClock();
     const exercise = isSet ? log.exercises[index] : item;
-    const restore = button('Hoàn tác','undo-action');
-    undo.append(isSet ? 'Đã xóa set' : 'Đã xóa bài tập', restore);
+    const restore = button(tr('Hoàn tác'),'undo-action');
+    undo.dataset.message = isSet ? 'Đã xóa set' : 'Đã xóa bài tập';
+    undo.append(tr(undo.dataset.message), restore);
     undo.hidden = false;
     positionUndo();
     if(isSet) motion(undo,[{opacity:0,translate:'0 8px'},{opacity:1,translate:'0 0'}]);
@@ -185,7 +193,7 @@
       const destination = isSet ? log.exercises.indexOf(exercise) : Math.min(index,log.exercises.length);
       if (!appData.members.includes(member) || member.logs[date] !== log || destination < 0 ||
           (!isSet && item.name && log.exercises.some(e => e.name === item.name))) {
-        showToast('Buổi tập đã thay đổi, không thể hoàn tác.', 'error');
+        showToast(tr('Buổi tập đã thay đổi, không thể hoàn tác.'), 'error');
         return;
       }
       const deck = byId('memberExercisesContainer');
@@ -231,7 +239,7 @@
       card.style.removeProperty('translate');
       if (e.type !== 'pointerup' || distance < 55 || !card.isConnected ||
           !card.classList.contains('track-active')) return;
-      const action = button('Xóa bài','swipe-delete');
+      const action = button(tr('Xóa bài'),'swipe-delete');
       const rect = card.getBoundingClientRect(), bounds = deck.getBoundingClientRect();
       const top = Math.max(rect.top,bounds.top), bottom = Math.min(rect.bottom,bounds.bottom);
       action.style.top = (top+bottom)/2-22+'px';
@@ -271,9 +279,9 @@
     const deck=byId('memberExercisesContainer');
     choices.replaceChildren();
     for(const routine of appData.routines || []){
-      const row=button(routine.name,'routine-choice');
+      const row=button(routineLabel(routine),'routine-choice');
       const count=document.createElement('span');
-      count.textContent=(routine.exercises?.length || 0)+' bài';
+      count.textContent=countLabel(routine.exercises?.length || 0,'bài','exercise');
       row.append(count);
       row.onclick=()=>{
         dialog.close();
@@ -281,17 +289,18 @@
       };
       choices.append(row);
     }
-    if(!choices.childElementCount)choices.textContent='Bạn có thể tạo Routine trong Lịch Tập.';
+    if(!choices.childElementCount)choices.textContent=tr('Bạn có thể tạo Routine trong Lịch Tập.');
     dialog.showModal();
   });
 
   // Keep the original form and its validation. Drag only the grip, never the inputs.
-  for (const id of ['settingsDialog','routineDialog','addMemberModal','editMemberModal','syncModal','pwaHelpModal']) {
+  for (const id of ['settingsDialog','routineDialog','memberDialog','addMemberModal','editMemberModal','syncModal','pwaHelpModal']) {
     const layer = byId(id);
+    if (!layer) continue;
     const dialog = layer instanceof HTMLDialogElement;
     const panel = dialog ? layer : layer.firstElementChild;
     const grip = button('', 'sheet-grip');
-    grip.setAttribute('aria-label','Đóng');
+    grip.setAttribute('aria-label',tr('Đóng'));
     panel.prepend(grip);
     panel.classList.add('workout-sheet');
     if (!dialog) layer.classList.add('sheet-layer');

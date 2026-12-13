@@ -1,0 +1,390 @@
+/* LCF preview. Keep workout sizing, keyboard and swipe rules intact. */
+:root:not(.light-mode) {
+  --ui-bg:#0a0f14; --ui-panel:#141c23; --ui-input:#0d141b; --ui-border:#29363f;
+  --ui-text:#f4f7f9; --ui-muted:#a9bac6; --ui-accent:#74f1c6; --ui-accent-soft:#183833;
+  --raised:#212d36; --field-line:#37464e; --on-mint:#06261f; --dock:#10171df7;
+  --hero:linear-gradient(112deg,#1a3535,#15282b 58%,#28524b);
+  --edge:#355950; --outline:#61d1ae; --ui-warning:#f1c079;
+}
+:root.light-mode {
+  --ui-bg:#f1f6f5; --ui-panel:#fff; --ui-input:#f6f9f9; --ui-border:#dce6e5;
+  --ui-text:#14262d; --ui-muted:#50636d; --ui-accent:#076750; --ui-accent-soft:#d7f6eb;
+  --raised:#e6eeef; --field-line:#b8ccc9; --on-mint:#fff; --dock:#fffffffa;
+  --plate-shade:linear-gradient(105deg,#def7ee 18%,#def7ee33); --hero:linear-gradient(112deg,#ebfbf5,#cdefe5); --edge:#adddd0; --outline:#198469; --ui-warning:#945400;
+}
+html:root body.bg-darkbg { background:var(--ui-bg);color:var(--ui-text);font-variant-numeric:tabular-nums }
+html:root body > header,html:root body > header+div { background:var(--ui-bg);border-color:var(--ui-border);box-shadow:none }
+body > header h1 { font-family:Arial,sans-serif; font-weight:900; font-style:italic; letter-spacing:-.35px }
+body > header h1::before {
+  content:"";width:21px;height:14px;transform:skewX(-21deg);
+  background:repeating-linear-gradient(to right,var(--ui-accent) 0 4px,transparent 4px 7px);
+}
+html:root body > header button:not(#pwaInstallBtn,#memberButton),html:root body > header+div button:not(.bg-gradient-to-r) {
+  background:var(--ui-panel); border-color:var(--ui-border); color:var(--ui-text);box-shadow:none;
+}
+html:root body > header button i,html:root body > header+div button:not(.bg-gradient-to-r) i {color:var(--ui-muted)}
+html:root body > header #syncStatusBadge.bg-slate-800 {background:var(--ui-accent-soft);border-color:transparent;color:var(--ui-accent)}
+html:root body > header+div #tabsContainer button.bg-gradient-to-r {background:var(--ui-accent);color:var(--on-mint);box-shadow:none}
+html:root body #mobileNavigationDock {background:var(--dock);border-color:var(--ui-border)}
+html:root body #mobileNavigationDock button[data-page] {
+  --dock-color:var(--ui-muted);--dock-active:var(--ui-accent);--dock-bg:transparent;--dock-active-bg:transparent;
+  background:transparent;color:var(--ui-muted);font-weight:600;
+}
+html:root body #mobileNavigationDock button[data-page][aria-current="page"] {background:var(--ui-accent-soft);color:var(--ui-accent)}
+html:root body #mobileNavigationDock button[data-page][aria-current] span {color:inherit}
+html:root body #mobileNavigationDock button[data-page][aria-current="page"]::after {box-shadow:none}
+html:root body #mobileNavigationDock button[data-page][aria-current="page"] i {filter:drop-shadow(0 0 7px #74f1c642)}
+html:root body #mobileNavigationDock button[data-page] span {font-size:12px;line-height:15px}
+html:root body :is(input,textarea)::placeholder {color:var(--ui-muted)}
+html:root body :is(button,summary,select):focus-visible {outline:2px solid var(--outline) !important;outline-offset:1px}
+
+/* Overview */
+.overview-modules .overview-module,html:root body .management-page :is([data-library-category],.routine-card,.space-y-6>div:has(#weeklyScheduleInputs)) {
+  border-color:transparent; border-radius:18px; background:var(--ui-panel);box-shadow:inset 0 1px 0 #a7dcca09;
+}
+html:root body .overview-modules .overview-members {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:109px;
+  background:var(--plate-shade,linear-gradient(100deg,#193537 0%,#19353722 90%)),url(plate.svg) right -29px top -30px / 164px auto no-repeat,var(--hero);
+  border-color:var(--edge);
+}
+.member-greeting {min-width:0;max-width:calc(100% - 90px);overflow-wrap:anywhere}
+.member-greeting p {font-size:12px;font-weight:600;color:var(--ui-accent);margin-bottom:5px}
+.member-greeting p::first-letter {text-transform:uppercase}
+html:root body:not(.track-layout) #appContent .overview-members #overviewMemberTitle {
+  font:700 clamp(20px,5.6vw,28px)/1.22 "Segoe UI",system-ui,sans-serif;letter-spacing:-.75px;text-wrap:balance
+}
+html:root body:not(.track-layout) #appContent .overview-module h2 {letter-spacing:-.35px}
+html:root body .overview-module :is(h2,h3) i,html:root body .overview-module-heading>i {color:var(--ui-accent)}
+html:root body .overview-module.overview-bodyweight.needs-weight {
+  background:linear-gradient(125deg,#ce995211,transparent 80%),var(--ui-panel); border-color:transparent
+}
+html:root body .overview-weight-warning,html:root body .consistency-streak {color:var(--ui-warning)}
+.overview-weight-reading .overview-placeholder-value {color:var(--ui-text);letter-spacing:normal}
+.overview-placeholder-value span {color:var(--ui-muted)}
+html:root body .overview-weight-add,html:root body #overviewWeightToggle {color:var(--ui-accent);background:var(--ui-accent-soft);border-color:transparent}
+html:root body .overview-consistency select,html:root body #overviewExerciseInput {background-color:var(--ui-input);color:var(--ui-text);border-color:var(--field-line);border-radius:11px}
+html:root body .year-heatmap-grid [class*="bg-slate-800"],.consistency-level.level-0 {background:var(--raised);border-color:var(--ui-border)}
+.year-heatmap-grid [class*="bg-emerald-600"],.consistency-level.level-1 {background:#198767;border-color:#229370}
+.year-heatmap-grid .bg-emerald-500,.consistency-level.level-2 {background:#39c89b;border-color:#46c79e}
+.year-heatmap-grid .bg-emerald-400,.consistency-level.level-3 {background:#74f1c6;border-color:#84f6d0}
+.year-heatmap-grid>div {box-shadow:none}
+
+/* Workout */
+html:root body #trackMemberContent,html:root body #libraryPage {--ui-accent:inherit}
+html:root body #memberExercisesContainer {--ui-input:inherit}
+html:root body #memberProfileHeader {background:transparent}
+html:root body #memberProfileHeader .track-phase-options button[aria-pressed="false"],
+html:root body #memberProfileHeader .track-date {
+  color:var(--ui-muted);background-color:var(--ui-panel);border-color:var(--ui-border)
+}
+html:root body #memberProfileHeader .track-profile-right .track-date, html:root body #trackExercisePosition,html:root body #restClock {color:var(--ui-accent)}
+html:root body #memberProfileHeader .track-phase-options button[aria-pressed="true"] {
+  background:var(--ui-accent);color:var(--on-mint);border-color:var(--ui-accent);box-shadow:none
+}
+html:root body #trackMemberContent .schedule-advice {border-color:var(--edge);background:var(--hero);border-radius:15px}
+html:root body #trackMemberContent .schedule-advice>div {color:var(--ui-text)}
+html:root body #trackMemberContent .schedule-advice i {color:var(--ui-accent)}
+html:root body #memberExercisesContainer.track-deck>[data-exercise-index] {
+  background:var(--ui-panel);border-radius:18px;box-shadow:0 6px 18px #0001 !important;
+}
+html:root body #memberExercisesContainer.track-deck>[data-exercise-index].track-active {
+  background:linear-gradient(145deg,#56eec112,transparent 40%),var(--ui-panel)
+}
+html:root body #memberExercisesContainer.track-deck>[data-exercise-index]::after {box-shadow:inset 0 0 0 1px var(--edge)}
+html:root body #memberExercisesContainer :is([data-exercise-title],input[data-transfer-input]),
+html:root body #schedulePage [data-exercise-title],html:root body details[data-transfer-picker] input::placeholder {
+  font-family:"Segoe UI",system-ui,sans-serif; font-weight:700; letter-spacing:-.65px;
+  text-shadow:none !important; color:var(--ui-text);
+}
+html:root body #schedulePage [data-exercise-title] {font-size:18px !important}
+html:root body #memberExercisesContainer :is(input,textarea):not([data-exercise-title]):not([data-transfer-input]) {
+  border-color:var(--field-line);border-radius:11px;box-shadow:none
+}
+html:root body #memberExercisesContainer th {color:var(--ui-muted);font-weight:600}
+html:root body #memberExercisesContainer tr[data-complete] {background:transparent}
+html:root body #memberExercisesContainer tr[data-complete] input:not(:focus) {border-color:var(--edge)}
+html:root body #memberExercisesContainer tr[data-complete] td:first-child {color:var(--ui-accent)}
+html:root body #memberExercisesContainer input.text-amber-300 {color:var(--ui-text)}
+html:root body #memberExercisesContainer .set-advice-grid {background:var(--ui-accent-soft);border-color:transparent}
+html:root body #memberExercisesContainer [data-add-set] {background:var(--ui-accent-soft);color:var(--ui-accent);border-color:transparent;border-radius:13px}
+html:root body #trackBottomActions :is(#chooseRoutine,select) {background-color:var(--raised);color:var(--ui-text);border-color:transparent;border-radius:13px}
+
+/* Library, schedules and sheets */
+html:root body #libraryPage .space-y-3:has(#libNewExName) {
+  background:var(--hero);border-color:var(--edge);border-radius:18px;
+}
+html:root body :is(#libraryPage,#schedulePage) :is(h3 i,h4 i,h4,.text-amber-400,.text-indigo-300) {color:var(--ui-accent)}
+html:root body :is(#libraryPage,#schedulePage) h4 {letter-spacing:.025em;font-weight:700}
+html:root body #libraryPage .library-exercise-chip,html:root body #schedulePage [data-routine-drag-handle] {
+  background:var(--raised);border-color:transparent;border-radius:10px;color:var(--ui-text)
+}
+html:root body #libraryPage .library-exercise-chip button,html:root body #schedulePage button:has(.fa-trash-can,.fa-xmark) {color:var(--ui-muted)}
+html:root body #libraryPage #libNewExCategory,html:root body #schedulePage #weeklyScheduleInputs select {
+  background-color:var(--ui-input); color:var(--ui-text); -webkit-text-fill-color:currentColor;
+  border-color:var(--field-line);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23839e9d' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E")
+}
+html:root body #libraryPage #libNewExName,html:root body #schedulePage .routine-card>div:first-child input {
+  border-color:var(--field-line);color:var(--ui-text)
+}
+html:root body #schedulePage .routine-card>div:first-child,html:root body #schedulePage .routine-card>div:last-child {border-color:var(--ui-border)}
+html:root body #schedulePage .routine-exercise-row {background:var(--ui-panel)}
+html:root body :is(#settingsDialog,#routineDialog,[id$="Modal"]>.bg-cardbg) {background:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-border)}
+html:root body :is(#settingsDialog,#routineDialog)::backdrop {background:#030b10ab;backdrop-filter:blur(6px)}
+html:root body :is([id$="Modal"],#settingsDialog) :is(select,input:not([type="checkbox"]),textarea) {border-color:var(--field-line);background-color:var(--ui-input)}
+html:root body #settingsDialog .settings-option input {accent-color:var(--ui-accent)}
+html:root body #settingsDialog .sheet-grip:focus-visible {outline:none !important}
+html:root body #trackBottomActions>button,html:root body #libraryPage button.bg-amber-400,html:root body #schedulePage button.bg-emerald-600,
+html:root body [id$="Modal"] button.bg-emerald-600,html:root body #trackMemberContent button.bg-indigo-600 {
+  color:var(--on-mint);background:var(--ui-accent);border-radius:13px;box-shadow:none
+}
+
+html:root body #tabsContainer button.bg-gradient-to-r i {color:var(--on-mint)}
+html:root body #memberExercisesContainer .track-active [data-add-set] {color:var(--ui-accent)}
+html:root body #settingsDialog .settings-option input {border-radius:7px}
+html:root body #memberExercisesContainer .exercise-note textarea {color:var(--ui-text)}
+/* Contextual shortcuts and depth */
+html:root:not(.light-mode) { --lift:0 8px 20px #0003, inset 0 1px 0 #e5fff90d;--inset:#0e161b }
+html:root.light-mode { --lift:0 6px 16px #1b53480c, inset 0 1px 0 white; --inset:#f4f8f7 }
+html:root body .overview-module,html:root body .management-page :is([data-library-category],.routine-card,.weekly-panel,.library-form) {
+  box-shadow:var(--lift);
+}
+html:root body .overview-members {box-shadow:var(--lift),0 12px 28px #21c58f0b}
+html:root body > header {box-shadow:0 5px 14px #0000000a}
+html:root body #mobileNavigationDock {box-shadow:0 -8px 20px #0000000d}
+.today-card strong {display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;
+  margin:12px 0 4px;line-height:1.25;font-weight:700;font-size:17px;letter-spacing:-.4px}
+.today-card p.overview-module-muted {margin:0 0 10px}
+.today-card button,#scheduleSummary button {
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:36px;font-weight:700;
+  font-size:12px;color:var(--on-mint);background:var(--ui-accent);border-radius:11px
+}
+.today-card button {margin-top:auto}
+html:root body #overviewWeightToggle {font-weight:600;border-radius:11px}
+/* Strength and Log Meal share the second dashboard row. */
+.overview-secondary .overview-placeholder {min-height:116px;position:relative;text-align:left}
+.overview-secondary .overview-module-heading {font-size:16px;font-weight:700;letter-spacing:-.35px;line-height:1.4}
+html:root body button.trend-card {
+  background:linear-gradient(135deg,var(--ui-accent-soft),var(--ui-panel) 76%);
+  border-color:var(--edge);box-shadow:var(--lift)
+}
+.trend-value {margin:9px 0 4px;font-size:26px;line-height:1.15;letter-spacing:-.6px;color:var(--ui-text)}
+.trend-calculating {font-size:18px}
+.trend-chevron {
+  position:absolute;right:10px;top:10px;display:grid;place-items:center;width:26px;height:26px;
+  border-radius:9px;font-size:11px;background:var(--ui-accent-soft);box-shadow:var(--mint-edge);color:var(--ui-accent)
+}
+.trend-card[aria-expanded=true] .trend-chevron i {transform:rotate(180deg)}
+.trend-caption {display:flex;flex-wrap:wrap;column-gap:8px;align-items:baseline;font-size:12px;color:var(--ui-muted);margin-top:auto}
+.trend-caption span:first-child {font-weight:650}
+.trend-up {color:var(--ui-accent)}
+.trend-flat,.trend-pending {color:var(--ui-warning)}
+.trend-down {color:var(--remove-ink)}
+#overviewTrendDetails table {width:100%;margin-top:10px;font-size:12px;font-variant-numeric:tabular-nums}
+#overviewTrendDetails :is(th,td) {text-align:right;padding:7px 4px}
+#overviewTrendDetails th {color:var(--ui-muted);font-weight:600}
+#overviewTrendDetails tr {border-color:var(--ui-border)}
+#overviewTrendDetails :is(th,td):first-child {text-align:left}
+.meal-card {overflow:hidden;isolation:isolate}
+.meal-card .overview-module-muted {margin-block:auto 3px}
+.meal-card svg {position:absolute;z-index:-1;right:-10px;bottom:-13px;width:54%;max-width:132px;color:var(--ui-accent);opacity:.15}
+@media (max-width:639px) {
+  .overview-secondary .overview-module-heading {font-size:14px}
+}
+@media (max-width:360px) {
+  .overview-secondary .overview-module-heading {font-size:13px;gap:6px}
+  .trend-chevron {right:7px;width:22px;height:22px}
+  .trend-caption {column-gap:5px}
+  .meal-card svg {right:-15px}
+  #overviewTrendDetails :is(th,td) {padding-inline:2px}
+}
+
+html:root body:not(.track-layout) #appContent .overview-charts>.bg-cardbg,
+html:root body .overview-weight-chart-panel {background:var(--inset)}
+html:root body .overview-module .chart-container,html:root body #overviewWeightChart .chart-container {
+  height:calc(clamp(193px,50vw,250px) + var(--legend-room,0px));margin-top:5px
+}
+html:root body #overviewCharts .bg-cardbg > div:first-child > span {
+  color:var(--ui-accent);background:var(--ui-accent-soft);border-color:transparent;font-size:11px
+}
+html:root body #overviewCharts h3 {overflow-wrap:anywhere}
+.overview-strength:focus-within {position:relative;z-index:2}
+html:root body #pred_dropdown_overview {background:var(--raised);border-color:var(--field-line)}
+html:root body #pred_dropdown_overview .exercise-option {border-color:var(--ui-border);min-height:44px}
+html:root body #pred_dropdown_overview .exercise-option span:last-child {color:var(--ui-accent);background:var(--ui-accent-soft);border-color:transparent}
+html:root body .overview-consistency h3 {font-size:15px;letter-spacing:-.3px;text-transform:none}
+html:root body .library-search label {display:flex;align-items:center;gap:10px;background-color:var(--ui-input);border:1px solid var(--field-line);border-radius:12px;padding:0 12px;color:var(--ui-muted)}
+html:root body #libraryQuery {min-width:0;width:100%;padding:0;border:0;font-size:16px;outline:none !important;box-shadow:none}
+.library-search label:focus-within {outline:2px solid var(--ui-accent)}
+.library-search #libraryResult {margin-top:6px;color:var(--ui-muted);font-size:12px}
+#exerciseLibraryList [hidden] {display:none}
+html:root body #weeklyScheduleInputs [aria-current] {background:var(--ui-accent-soft);box-shadow:inset 0 0 0 1px var(--edge)}
+html:root body #weeklyScheduleInputs [aria-current] label {color:var(--ui-accent)}
+#weeklyScheduleInputs [aria-current] label::after {content:" · Hôm nay";font-weight:500}
+#scheduleSummary {display:flex;gap:10px;align-items:center;justify-content:space-between;border-top:1px solid var(--ui-border);margin-top:12px;padding:12px 4px 0}
+#scheduleSummary strong {display:block;overflow-wrap:anywhere;font-size:14px;margin-top:3px}
+#scheduleSummary span {font-size:12px;color:var(--ui-muted)}
+#scheduleSummary button {min-width:44px;min-height:44px}
+html:root body #memberExercisesContainer.track-deck>[data-exercise-index] {
+  box-shadow:var(--lift) !important
+}
+html:root body #memberExercisesContainer.track-deck>[data-exercise-index]::after {
+  box-shadow:inset 0 0 0 1px var(--edge),inset 0 1px 0 #7cf9ce61,0 0 14px #59fac50d
+}
+@keyframes lcf-appear {from{opacity:.2;translate:0 6px}to{opacity:1;translate:0 0}}
+@keyframes lcf-step {from{box-shadow:0 0 0 0 #66ebbb66}to{box-shadow:0 0 0 6px #66ebbb00}}
+@media(prefers-reduced-motion:no-preference) {
+  :is(.overview-module,.library-form,[data-library-category],.weekly-panel,.routine-card):not(:focus-within):not(:has([aria-expanded="true"])) {
+    opacity:var(--edge-opacity,1);transition:opacity 85ms linear;
+  }
+  #overviewCharts,#overviewWeightChart:not([hidden]),#overviewTrendDetails:not([hidden]),
+  #pred_dropdown_overview:not(.hidden),.schedule-advice {
+    animation:lcf-appear .26s cubic-bezier(.22,.75,.28,1)
+  }
+  #memberProfileHeader .track-phase-options button[aria-pressed=true] {animation:lcf-step .36s ease-out}
+  #memberExercisesContainer tr[data-complete]:focus-within input:focus {box-shadow:0 0 0 2px var(--ui-accent-soft)}
+  #memberDialog[open]::backdrop,#routineDialog[open]::backdrop,#settingsDialog[open]::backdrop {animation:lcf-shade .22s ease-out}
+}
+@keyframes lcf-shade {from{opacity:0}to{opacity:1}}
+@media(max-width:360px) {
+  .overview-modules .overview-placeholder {padding-inline:10px}
+  .overview-module .overview-weight-reading {gap:4px}
+  .overview-module .overview-weight-reading .overview-placeholder-value {font-size:24px}
+  .today-card strong {font-size:15px}
+  html:root body:not(.track-layout) #appContent .overview-placeholder h2 {font-size:13px}
+  html:root body .overview-consistency h3 {font-size:14px}
+}
+
+
+/* Global member switcher */
+html:root body > header #memberButton {
+  display:flex;align-items:center;gap:6px;min-height:44px;margin-block:-2px;background:transparent;
+  color:var(--ui-text);font-weight:650;font-size:13px;border-radius:14px
+}
+.member-avatar {
+  display:inline-grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;
+  background:var(--ui-accent-soft);color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--edge);
+  font-size:13px;font-weight:700
+}
+#memberButton .member-label {max-width:132px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#memberButton i {font-size:10px}
+#memberDialog::backdrop {background:#030b10ab;backdrop-filter:blur(6px)}
+#memberDialog .sheet-grip:focus-visible {outline:none !important}
+#memberDialog .settings-heading {margin-bottom:12px}
+#memberChoices {display:grid;gap:6px}
+#memberChoices button,#memberDialog .member-add {
+  display:flex;align-items:center;gap:12px;text-align:left;border-radius:14px;
+  padding:10px 12px;font-size:15px;font-weight:600;min-height:52px;overflow-wrap:anywhere
+}
+#memberChoices .member-choice {display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center}
+#memberChoices button[aria-pressed="true"] {color:var(--ui-text);background:var(--raised)}
+#memberChoices .member-avatar {background:var(--member-ink);color:var(--on-mint);box-shadow:none}
+#memberChoices button[aria-pressed] i {margin-left:auto;color:var(--member-ink)}
+#memberChoices .member-edit {justify-content:center;min-height:44px;color:var(--ui-muted);border:1px solid var(--field-line)}
+#memberDialog .member-add {margin-top:12px;width:100%;justify-content:center;color:var(--ui-accent);border:1px solid var(--edge)}
+@media(max-width:799px) {#memberButton .member-label {display:none}}
+@media(max-width:360px) {
+  body > header>div:first-child {padding-inline:10px}
+  body > header h1 {font-size:12px}
+  body > header>div>div:last-child {gap:5px}
+}
+/* The language switch uses buttons so the current language is always visible. */
+#languageOptions {display:flex;gap:3px;align-items:center;padding:3px;border-radius:14px;background:var(--ui-input);border:1px solid var(--ui-border)}
+#languageOptions button {min-height:42px;padding-inline:12px;border-radius:11px;font-size:14px;font-weight:650;color:var(--ui-muted)}
+#languageOptions button[aria-pressed=true] {background:var(--ui-accent);color:var(--on-mint)}
+.language-row {gap:8px;flex-wrap:wrap;padding-block:8px}
+:root:lang(en) #weeklyScheduleInputs [aria-current] label::after {content:" · Today"}
+:root:lang(en) .consistency-day-axis {flex-basis:25px}
+#syncModal .justify-between.mt-6,#syncModal .justify-between.mt-6>div,#editMemberModal .justify-between.mt-6,#carryMembersModal .justify-between.mt-5 {flex-wrap:wrap;gap:8px}
+#syncModal .justify-between.mt-6 button {padding-inline:10px}
+#syncModal .justify-between.mt-6>div {display:flex;flex:1 1 auto;justify-content:flex-end}
+@media(max-width:380px) {
+  #languageOptions button {font-size:13px;padding-inline:9px}
+  #settingsDialog .language-row {font-size:14px}
+  :root:lang(en) #mobileNavigationDock button[data-page] span {font-size:11px}
+  :root:lang(en) #weeklyScheduleInputs [aria-current] label {font-size:10px}
+  :root:lang(en) .today-card strong {font-size:14px}
+  :root:lang(en) #trackExercisePosition {font-size:11px;padding-inline:3px}
+  :root:lang(en) #restClock {font-size:11px}
+}
+
+/* A lit top edge distinguishes controls from flat labels and draggable items. */
+:root {
+  --control-edge:inset 0 1px 0 #ffffff14,inset 0 0 0 1px #bfdfea26,0 2px 3px #0002;
+  --mint-edge:inset 0 1px 0 #ffffff26,inset 0 0 0 1px var(--edge),0 2px 4px #0002;
+  --action-fill:linear-gradient(180deg,#9af9db,#6cebc1 60%,#50dbae);
+  --action-shadow:inset 0 1px 0 #ffffff70,inset 0 -1px 0 #08765440,0 3px 10px #3ce6af24;
+  --remove-ink:#ff919d;
+}
+:root.light-mode {
+  --control-edge:inset 0 1px 0 #fffd,inset 0 0 0 1px #25546233,0 2px 3px #19352b0e;
+  --mint-edge:inset 0 1px 0 #ffffff91,inset 0 0 0 1px #09775542,0 2px 3px #19352b0e;
+  --action-fill:linear-gradient(180deg,#08785b,#06694f 60%,#045a44);
+  --action-shadow:inset 0 1px 0 #ffffff40,0 3px 9px #075b4429;
+  --remove-ink:#b52641;
+}
+html:root body :is(.today-card button,#scheduleSummary button,#trackBottomActions>button,
+  #libraryPage button.bg-amber-400,#schedulePage button.bg-emerald-600,
+  #trackMemberContent .schedule-advice button,[id$="Modal"] button.bg-emerald-600):enabled {
+  background:var(--action-fill);box-shadow:var(--action-shadow)
+}
+html:root body > header button:enabled:not(#pwaInstallBtn,#memberButton),
+html:root body :is(#overviewStrengthToggle,#chooseRoutine,#trackBottomActions select,
+  #memberProfileHeader .track-phase-options button[aria-pressed="false"],#memberProfileHeader .track-date,
+  .settings-heading button) {box-shadow:var(--control-edge);border-color:transparent}
+html:root body :is(.overview-weight-add,#overviewWeightToggle,#memberExercisesContainer [data-add-set],
+  #schedulePage .routine-add,#restClock button) {
+  box-shadow:var(--mint-edge);border-color:transparent
+}
+html:root body #schedulePage .routine-add {
+  background:var(--ui-accent-soft);color:var(--ui-accent);padding:0 12px;border-radius:11px
+}
+html:root body #memberProfileHeader :is(.track-phase-options button,.track-date) {min-height:32px}
+html:root body #memberProfileHeader .track-phase-options button {font-size:11px}
+html:root body #memberProfileHeader .track-phase-options button[aria-pressed=false] {color:var(--ui-text);background:var(--raised)}
+html:root body #memberExercisesContainer details[data-transfer-picker]>summary {
+  background:var(--ui-accent-soft) !important;color:var(--ui-accent);box-shadow:var(--mint-edge);border-radius:11px
+}
+html:root body #memberExercisesContainer details[data-transfer-picker][open]>summary {box-shadow:inset 0 0 0 1px var(--ui-accent)}
+html:root body :is(#memberExercisesContainer,#libraryPage,#schedulePage) button:has(.fa-trash-can,.fa-xmark) {
+  min-width:28px;min-height:28px;border-radius:9px;background:color-mix(in srgb,var(--ui-muted) 9%,transparent)
+}
+#chooseRoutine::after {
+  content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;
+  border:solid var(--ui-accent);border-width:0 1.6px 1.6px 0;transform:translateY(-70%) rotate(45deg);pointer-events:none
+}
+#trackBottomActions #chooseRoutine {position:relative;padding-right:26px}
+body.track-layout #toastNotification {
+  bottom:calc(var(--mobile-dock-height,0px) + 60px);max-width:calc(100% - 32px)
+}
+body.track-layout #toastNotification.translate-y-20 {transform:translateY(6px)}
+
+/* Press feedback stays inside each target, including the set controls in the swipe deck. */
+body :is(select:enabled,label.settings-option,.track-date,summary,input[type=checkbox]:enabled) {cursor:pointer}
+html:root body :is(button:enabled:not([data-routine-drag-handle],.sheet-grip),summary,.track-date,.exercise-option) {
+  -webkit-tap-highlight-color:transparent
+}
+@media (hover:hover) and (pointer:fine) {
+  html:root body :is(button:enabled:not([data-routine-drag-handle],.sheet-grip),summary,.track-date,select:enabled,.exercise-option):hover {
+    outline:1px solid var(--outline);outline-offset:-1px;filter:brightness(1.06)
+  }
+  html:root body :is(#memberExercisesContainer,#libraryPage,#schedulePage) button:enabled:has(.fa-trash-can,.fa-xmark):hover {
+    outline-color:var(--remove-ink);color:var(--remove-ink)
+  }
+}
+html:root body :is(button:enabled:not([data-routine-drag-handle],.sheet-grip),summary,.track-date,.exercise-option):active {
+  opacity:1;filter:brightness(.87);box-shadow:inset 0 2px 5px #061a2540,inset 0 0 0 1px var(--outline) !important;
+  transition-duration:0s
+}
+@media (prefers-reduced-motion:no-preference) {
+  body :is(button:enabled:not([data-routine-drag-handle],.sheet-grip),summary,.track-date,.exercise-option):not(:active) {
+    transition:filter .16s ease,box-shadow .16s ease,background-color .16s ease,color .16s ease
+  }
+  .trend-chevron i {transition:transform .18s ease}
+  button :is(.fa-arrow-right,.fa-chevron-down),#memberExercisesContainer .transfer-arrow {transition:translate .16s ease}
+  @media (hover:hover) and (pointer:fine) {
+    button:hover .fa-arrow-right,summary:hover .transfer-arrow {translate:2px 0}
+    button:not(.trend-card):hover .fa-chevron-down {translate:0 2px}
+  }
+}
+
