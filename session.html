@@ -44,8 +44,13 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
 
     <!-- Tailwind CSS CDN -->
     <link rel="stylesheet" href="./assets/app.css?v=9b09d947e6dd">
-    <link rel="stylesheet" href="./assets/track-wheel.css?v=911e6a0cb4d7">
-    <script defer src="./assets/track-wheel.js?v=f7e9ef5cc737"></script>
+    <link rel="stylesheet" href="./assets/track-wheel.css?v=5d1492b462cc">
+    <script defer src="./assets/track-wheel.js?v=7a384c8a94c7"></script>
+    <script defer src="./assets/vendor/zxing-0.23.0.min.js?v=3ede94153fb0"></script>
+    <script defer src="./assets/foods.js?v=63c7d824f6fd"></script>
+    <script defer src="./assets/viet-foods.js?v=8af491518da8"></script>
+    <script defer src="./assets/meal-tools.js?v=979f595b1c11"></script>
+    <script defer src="./assets/meals.js?v=6aa2b45679ee"></script>
     <script defer src="./assets/workout.js?v=98353537e8b8"></script>
     <link rel="stylesheet" href="./assets/vendor/fontawesome/css/all.min.css?v=58c6906b737c">
     <script defer src="./assets/offline-storage.js?v=14fdc874c6e6"></script>
@@ -191,7 +196,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
     <link rel="stylesheet" href="./assets/ui-system.css?v=1a0c7c5faecb">
     <link rel="stylesheet" href="./assets/theme-navy-mint.css?v=54709881c2af">
     <link rel="stylesheet" href="./assets/workout.css?v=c920fc797946">
-    <link rel="stylesheet" href="./assets/lcf-mint.css?v=16fc4c1167c3">
+    <link rel="stylesheet" href="./assets/meals.css?v=fe7cc714c3d5">
+    <link rel="stylesheet" href="./assets/lcf-mint.css?v=d1133e4f4425">
 </head>
 <body class="bg-darkbg text-slate-100 font-sans min-h-screen flex flex-col">
 
@@ -224,7 +230,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     </h1>
                     <div class="flex items-center gap-2">
                         <span id="syncStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1">
-                            Tại máy
+                            Local
                         </span>
                         <span id="currentGroupCodeBadge" hidden></span>
                     </div>
@@ -265,8 +271,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between overflow-x-auto no-scrollbar py-2">
             <div class="flex items-center space-x-2" id="tabsContainer"></div>
             <div class="flex items-center gap-1.5 shrink-0 ml-2">
-                <button onclick="switchTab('library')" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
-                    <i class="fa-solid fa-book-bookmark text-amber-400"></i> <span class="hidden md:inline">Kho Bài Tập</span>
+                <button id="desktopMeals" onclick="switchTab('meals')" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 rounded-xl text-xs font-semibold flex items-center gap-1 transition">
+                    <i class="fa-solid fa-utensils text-amber-400"></i> <span>Track Meal</span>
                 </button>
                 <button onclick="openAddMemberModal()" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-semibold flex items-center gap-1 transition shadow-lg shadow-emerald-900/30">
                     <i class="fa-solid fa-user-plus"></i> <span class="hidden sm:inline">Thêm Thành Viên</span>
@@ -288,13 +294,17 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             <i class="fa-solid fa-dumbbell text-base"></i>
             <span class="text-[10px]">Track Tạ</span>
         </button>
-        <button data-page="library" onclick="switchTab('library')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-amber-400">
-            <i class="fa-solid fa-book-bookmark text-base"></i>
-            <span class="text-[10px]">Kho Bài</span>
+        <button data-page="meals" onclick="switchTab('meals')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-amber-400">
+            <i class="fa-solid fa-utensils text-base"></i>
+            <span class="text-[10px]">Track Meal</span>
         </button>
         <button data-page="schedule" onclick="switchTab('schedule')" class="flex flex-col items-center gap-1 text-slate-400 hover:text-indigo-400">
             <i class="fa-solid fa-calendar-days text-base"></i>
             <span class="text-[10px]">Lịch Tập</span>
+        </button>
+        <button data-page="library" onclick="switchTab('library')" class="flex flex-col items-center gap-1 text-slate-400">
+            <i class="fa-solid fa-book-bookmark text-base"></i>
+            <span class="text-[10px]">Kho Bài</span>
         </button>
     </div>
 
@@ -511,6 +521,17 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
         <div id="memberChoices"></div>
         <button type="button" class="member-add" onclick="this.closest('dialog').close();openAddMemberModal()"><i class="fa-solid fa-user-plus" aria-hidden="true"></i> Thêm thành viên</button>
     </dialog>
+    <dialog id="renameExerciseDialog" aria-labelledby="renameExerciseLabel">
+        <form>
+            <label id="renameExerciseLabel" for="renameExerciseInput"></label>
+            <input id="renameExerciseInput" required autocomplete="off" autofocus>
+            <p role="status"></p>
+            <div>
+                <button type="button" onclick="this.closest('dialog').close()"></button>
+                <button type="submit"></button>
+            </div>
+        </form>
+    </dialog>
     <dialog id="routineDialog" aria-labelledby="routineTitle">
         <div class="settings-heading"><h2 id="routineTitle">Chọn Routine</h2><button type="button" onclick="this.closest('dialog').close()" aria-label="Đóng danh sách Routine">✕</button></div>
         <div id="routineChoices"></div>
@@ -524,6 +545,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 <button type="button" lang="en" onclick="chooseLanguage('en')">English</button>
             </div>
         </div>
+        <button class="settings-option" type="button" onclick="this.closest('dialog').close();switchTab('library')"><span>Kho Bài Tập</span><i class="fa-solid fa-book-bookmark"></i></button>
         <label class="settings-option" for="lightModeToggle"><span>Chế độ sáng</span><input id="lightModeToggle" type="checkbox" role="switch" onchange="setLightMode(this.checked)"></label>
         <label class="settings-option" for="weightSuggestionsToggle"><span>Gợi ý tạ</span><input id="weightSuggestionsToggle" type="checkbox" role="switch" checked onchange="setWeightSuggestions(this.checked)"></label>
         <label class="settings-option" for="restEnabled"><span>Nghỉ sau mỗi set</span><input id="restEnabled" type="checkbox" role="switch" aria-controls="restOptions"></label>
@@ -676,6 +698,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             "Xem buổi tập": "View workout",
             "Tiếp tục": "Resume",
             "Mở buổi tập": "Open workout",
+            "Tập luyện": "Workout",
             "Mở nhật ký": "Open log",
             "Hôm nay": "Today",
             "Sắp ra mắt": "Coming soon",
@@ -727,7 +750,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             "Thêm bài tập": "Add exercise",
             "Đổi bài và transfer sức mạnh": "Switch exercise and transfer strength",
             "Bài muốn đổi sang": "Replacement exercise",
-            "Không có bài cùng nhóm cơ phù hợp. Nhập tên rồi nhấn Enter để kiểm tra.": "No matching exercises in this muscle group. Enter a name and press Enter to check.",
+            "Hãy chọn bài cùng nhóm cơ trong kho.": "Choose a library exercise from the same muscle group.",
             "Hãy phân loại bài hiện tại trong kho trước khi transfer.": "Assign the current exercise to a muscle group in the library first.",
             "Cần phân loại cả hai bài trong kho trước khi transfer": "Assign both exercises to muscle groups first.",
             "Hai bài khác nhóm cơ, không thể transfer": "Both exercises must target the same muscle group.",
@@ -743,7 +766,6 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             "Ngày": "Date",
             "Tăng/giảm": "Change",
             "Số bài cũ (mới)": "Repeat (new)",
-            "Trọng số": "Weighting",
             "Trước đó": "Previous",
             "Sức mạnh": "Strength",
             "Gợi ý:": "Target",
@@ -756,9 +778,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             "Set đã có tạ, không điền đè": "Weight already entered. Nothing changed.",
             "Xóa set": "Delete set",
             "Chưa có bài tập nào được ghi lại cho ngày này.": "No exercises logged for this date.",
-            "Bấm \"+ Thêm bài tập\" hoặc Nạp Mẫu Routine để bắt đầu!": "Tap “Add exercise” or choose a routine to get started.",
             "Bài trước khi transfer": "Previous exercise",
-            "Chọn tên trong gợi ý; tên mới nhấn Enter để lưu": "Choose a suggestion or press Enter to save a new name.",
+            "Chọn bài trong kho hoặc nhập đúng tên": "Choose a library exercise or enter its exact name.",
             "Số thứ tự set": "Set number",
             "Reps in reserve - số rep còn dư. Mặc định 0 = tập tới giới hạn": "Reps in reserve. The default of 0 means no reps left.",
             "e1RM trung bình Epley, Brzycki và Lander; rep hiệu dụng = Rep + RIR < 37": "Mean of Epley, Brzycki and Lander estimates for reps + RIR below 37",
@@ -779,7 +800,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             "Kéo để đổi thứ tự bài tập": "Drag to reorder",
             "+ Thêm bài tập vào mẫu": "+ Add exercise to routine",
             "Mẫu Buổi Tập Mới": "New routine",
-            "Không tìm thấy bài tập trong kho. Bạn vẫn có thể nhập tên mới.": "No match in the library. You can still enter a new name.",
+            "Không có bài phù hợp. Hãy kiểm tra tên hoặc thêm bài trong Kho Bài.": "No match. Check the spelling or add the exercise in the library.",
             "Bài này đã có trong mẫu buổi tập.": "This exercise is already in the routine.",
             "Đã cập nhật tên thành viên!": "Member name updated.",
             "Đã xóa thành viên!": "Member removed.",
@@ -794,7 +815,6 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             "Chủ Nhật": "Sunday",
             "Nhập tên bài tập…": "Enter exercise name…",
             "Đổi sang…": "Switch to…",
-            "Tại máy": "Local",
             "Đã đồng bộ": "Synced",
             "Ngoại tuyến": "Offline",
             "Bài": "Exercise",
@@ -865,7 +885,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 button.setAttribute('aria-pressed', String(button.lang === document.documentElement.lang));
             });
             const status = document.getElementById('syncStatusBadge');
-            status.textContent = tr(status.dataset.state || 'Tại máy');
+            status.textContent = tr(status.dataset.state || 'Local');
             document.querySelectorAll('.sheet-grip').forEach(el=>el.setAttribute('aria-label',tr('Đóng')));
         }
         function chooseLanguage(lang) {
@@ -963,6 +983,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 });
                 if (!next.activeTab) next.activeTab = 'overview';
                 pageCache.clear(); dataRevision++;
+                repairRoutineLegExtension(next);
                 window.appData = next;
                 window.saveLocalDataOnly();
                 if (!isUserEditing()) { window.renderTabs(); window.renderContent(); }
@@ -1356,7 +1377,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
 
                     } else {
                         badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700 flex items-center gap-1";
-                        badge.dataset.state = 'Tại máy'; badge.textContent = tr(badge.dataset.state);
+                        badge.dataset.state = 'Local'; badge.textContent = tr(badge.dataset.state);
 
                     }
                 }
@@ -1468,6 +1489,23 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const month = String(today.getMonth() + 1).padStart(2, '0');
             const day = String(today.getDate()).padStart(2, '0');
             return `${year}-${month}-${day}`;
+        }
+
+        function repairRoutineLegExtension(data) {
+            const library = data.exerciseLibrary || [];
+            const target = library.find(e => capitalizeExerciseName(e.name) === 'Leg Extention');
+            if (!target || hasExerciseName(library, 'Legs Extension')) return false;
+            let changed = false;
+            for (const routine of data.routines || []) {
+                const exercises = routine.exercises || [];
+                for (let i = exercises.length - 1; i >= 0; i--) {
+                    if (capitalizeExerciseName(exercises[i].name) !== 'Legs Extension') continue;
+                    if (hasExerciseName(exercises, target.name)) exercises.splice(i, 1);
+                    else exercises[i].name = target.name;
+                    changed = true;
+                }
+            }
+            return changed;
         }
 
         function getDefaultRoutines() {
@@ -1690,6 +1728,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     if(set) set[edit.field]=edit.value;
                 }
             } catch (_) {}
+            if (repairRoutineLegExtension(window.appData)) saveLocalDataOnly();
             const resumeKey = 'lcf-last-active-v1';
             let lastActivity = 0;
             try {
@@ -1725,7 +1764,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const validMemberIds = (window.appData.members || []).map(m => m.id);
             const savedTrackMember = appStorage.getItem(TRACK_MEMBER_KEY);
             if (validMemberIds.includes(savedTrackMember)) activeTrackMemberId = savedTrackMember;
-            if (window.appData.activeTab && !['overview', 'track', 'library', 'schedule'].includes(window.appData.activeTab)) {
+            if (window.appData.activeTab && !['overview', 'track', 'library', 'schedule', 'meals'].includes(window.appData.activeTab)) {
                 activeTrackMemberId = window.appData.activeTab;
                 window.appData.activeTab = 'track';
             }
@@ -1769,7 +1808,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 if (typeof hideAllRoutinePredictiveDropdowns === 'function') hideAllRoutinePredictiveDropdowns();
             });
             document.addEventListener('click', (e) => {
-                if (!e.target.closest('.predictive-input-container')) {
+                if (!e.target.closest('.routine-predictive-container, .pick-replacement')) hideAllRoutinePredictiveDropdowns();
+                if (!e.target.closest('.predictive-input-container') && !(e.target.closest('.overview-strength') && document.activeElement?.id === 'overviewExerciseInput')) {
                     hideAllPredictiveDropdowns();
                 }
             });
@@ -1826,6 +1866,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
         window.addEventListener('pagehide', () => { clearTimeout(inputSaveTimer); persistData(); });
         document.addEventListener('visibilitychange', () => { if(document.hidden) { clearTimeout(inputSaveTimer); persistData(); } });
         function persistData() {
+            repairRoutineLegExtension(window.appData);
             dataRevision++;
             pageCache.clear();
             saveLocalDataOnly();
@@ -1953,6 +1994,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             if (!tabsContainer) return;
             const isOverviewActive = window.appData.activeTab === 'overview';
             const isTrackActive = window.appData.activeTab === 'track';
+            document.getElementById('desktopMeals')?.setAttribute('aria-current',window.appData.activeTab === 'meals' ? 'page' : 'false');
             for (const button of document.querySelectorAll('#mobileNavigationDock [data-page]')) {
                 button.setAttribute('aria-current', button.dataset.page === window.appData.activeTab ? 'page' : 'false');
             }
@@ -2021,8 +2063,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
         reduceEffects.addEventListener('change',()=>{pageMotion?.cancel();queueDepth()});
 
         function switchTab(tabId) {
-            const isPage = ['overview', 'track', 'library', 'schedule'].includes(tabId);
+            const isPage = ['overview', 'track', 'library', 'schedule', 'meals'].includes(tabId);
             if (isPage && window.appData.activeTab === tabId) return;
+            if (tabId === 'overview') Meals.checkDay();
             document.getElementById('memberExercisesContainer')?._deleteFeedbackCleanup?.();
             const oldPage = window.appData.activeTab;
             cancelAnimationFrame(restoreTabFrame);
@@ -2200,6 +2243,10 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             if (!activeTrackMemberId || !members.some(m => m.id === activeTrackMemberId)) activeTrackMemberId = members[0].id;
             const member = members.find(m => m.id === activeTrackMemberId);
             if (appStorage.getItem(TRACK_MEMBER_KEY) !== member.id) appStorage.setItem(TRACK_MEMBER_KEY, member.id);
+            if (page === 'meals') {
+                Meals.render(container, member);
+                return;
+            }
             container.innerHTML = '<div id="trackMemberContent"></div>';
             renderMemberTab(document.getElementById('trackMemberContent'), member);
         };
@@ -2238,7 +2285,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 : tr('Tuần này ·') + ' ' + countLabel(trained,'buổi','workout');
             const action = !member ? tr('Thêm người') : complete ? tr('Xem buổi tập') : exercises.length ? tr('Tiếp tục') : routine ? tr('Mở buổi tập') : tr('Mở nhật ký');
             return `<section class="overview-module overview-placeholder today-card" aria-labelledby="todayTitle">
-                <div class="overview-module-heading"><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><h2 id="todayTitle">${tr("Hôm nay")}</h2></div>
+                <div class="overview-module-heading"><i class="fa-solid fa-dumbbell" aria-hidden="true"></i><h2 id="todayTitle">${tr("Tập luyện")}</h2></div>
                 <strong title="${escapeAttrValue(title)}">${escapeTextValue(title)}</strong>
                 <p class="overview-module-muted">${detail}</p>
                 <button onclick="openTodayLog()">${action} <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
@@ -2280,8 +2327,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                             ${selectedMember ? '' : '<p>' + tr("Thêm thành viên để bắt đầu.") + '</p>'}
                         </div>
                     </section>
+                    <div class="overview-summary-grid">
                     <div class="overview-placeholder-row">
-                        <section class="overview-module overview-placeholder overview-bodyweight ${selectedMember && !todayWeight ? 'needs-weight' : ''}" aria-labelledby="overviewWeightTitle">
+                        <section class="overview-module overview-placeholder overview-bodyweight ${selectedMember && !todayWeight ? 'needs-weight' : ''}" aria-labelledby="overviewWeightTitle" onclick="handleOverviewCard(event, toggleOverviewWeightChart)">
                             <div class="overview-module-heading"><i class="fa-solid fa-weight-scale" aria-hidden="true"></i><h2 id="overviewWeightTitle">${tr("Cân nặng")}</h2></div>
                             <span class="overview-weight-warning" role="img" aria-label="${tr("Chưa ghi cân hôm nay")}" title="${tr("Chưa ghi cân hôm nay")}"><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i></span>
                             <div class="overview-weight-reading">
@@ -2291,7 +2339,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                             </div>
                             <p class="overview-weight-date ${todayWeight ? 'is-today' : ''}">${todayWeight ? tr('HÔM NAY') : previousDate ? previousDate.split('-').reverse().join('/') : tr('Chưa ghi cân')}</p>
                             <p id="overviewWeightError" class="overview-weight-error" hidden role="status">${tr("Nhập cân nặng hợp lệ, ví dụ 70,5 kg.")}</p>
-                            <button id="overviewWeightToggle" type="button" aria-expanded="${!overviewWeightCollapsed}" aria-controls="overviewWeightChart" onclick="toggleOverviewWeightChart()">${overviewWeightCollapsed ? tr('Mở rộng') : tr('Thu gọn')} <i class="fa-solid fa-chevron-${overviewWeightCollapsed ? 'down' : 'up'}" aria-hidden="true"></i></button>
+                            <button id="overviewWeightToggle" type="button" aria-expanded="${!overviewWeightCollapsed}" aria-controls="overviewWeightChart" onclick="toggleOverviewWeightChart()" aria-label="${overviewWeightCollapsed ? tr('Mở rộng') : tr('Thu gọn')}" aria-describedby="overviewWeightTitle"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
                         </section>
                         ${todayCard(selectedMember,today)}
                     </div>
@@ -2301,24 +2349,20 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                             </section>
                     <div class="overview-placeholder-row overview-secondary">
                         ${strength.card}
-                        <section class="overview-module overview-placeholder meal-card" aria-labelledby="overviewMealTitle">
-                            <div class="overview-module-heading"><i class="fa-solid fa-utensils" aria-hidden="true"></i><h2 id="overviewMealTitle">Log Meal</h2></div>
-                            <svg viewBox="0 0 112 104" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">
-                                <path d="M8 48h96a48 48 0 0 1-96 0Z" fill="currentColor" fill-opacity=".18"/>
-                                <path d="M12 59h88M37 93v6h38v-6M19 48c0-13 17-23 29-13m-18-4c1-10 14-14 22-9M39 48c4-9 15-11 24-5"/>
-                                <path d="M67 47C46 43 48 21 56 6c13 8 22 23 11 41Zm0 0c2-20 15-27 31-26-1 16-10 26-31 26Zm0 0-7-24m7 24 17-15"/>
-                            </svg>
-                            <p class="overview-module-muted">${tr("Sắp ra mắt")}</p>
-                        </section>
+                        <button type="button" class="overview-module overview-placeholder meal-card" onclick="Meals.openToday()">
+                            <span class="overview-module-heading"><i class="fa-solid fa-utensils" aria-hidden="true"></i>Track Meal</span>
+                            ${Meals.summary(selectedMember, today)}
+                        </button>
+                    </div>
                     </div>
                     ${strength.details}
-                    <section class="overview-module overview-strength" aria-labelledby="overviewStrengthTitle">
+                    <section class="overview-module overview-strength" aria-labelledby="overviewStrengthTitle" onclick="handleOverviewCard(event, toggleOverviewStrength)">
                     <div class="overview-strength-toolbar">
                         <div class="overview-strength-heading">
                             <h2 id="overviewStrengthTitle" class="overview-strength-title">
                                 <i class="fa-solid fa-trophy text-amber-400"></i> ${tr("Biểu đồ sức mạnh")}
                             </h2>
-                            ${overviewSelectedExercise ? `<button id="overviewStrengthToggle" type="button" aria-expanded="${!overviewStrengthCollapsed}" aria-controls="overviewCharts" onclick="toggleOverviewStrength()">${overviewStrengthCollapsed ? tr('Mở rộng') : tr('Thu gọn')} <i class="fa-solid fa-chevron-${overviewStrengthCollapsed ? 'down' : 'up'}" aria-hidden="true"></i></button>` : ''}
+                            <button id="overviewStrengthToggle" type="button" aria-expanded="${!!overviewSelectedExercise && !overviewStrengthCollapsed}" aria-controls="overviewCharts" onclick="toggleOverviewStrength()" aria-label="${!overviewSelectedExercise || overviewStrengthCollapsed ? tr('Mở rộng') : tr('Thu gọn')}" aria-describedby="overviewStrengthTitle"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></button>
                         </div>
                         
                         <div class="overview-exercise-picker">
@@ -2401,8 +2445,31 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             });
         }
 
+        function handleOverviewCard(event, toggle) {
+            if (event.target.closest('button, input, label, .overview-exercise-picker, .overview-charts')) return;
+            toggle();
+        }
+
         function toggleOverviewStrength() {
-            overviewStrengthCollapsed = !overviewStrengthCollapsed;
+            if (!overviewSelectedExercise) {
+                const logs = window.appData.members.find(m => m.id === activeTrackMemberId)?.logs || {};
+                const options = new Set(overviewExerciseOptions);
+                for (const date of Object.keys(logs).sort().reverse()) {
+                    const recent = (logs[date].exercises || []).find(ex =>
+                        options.has(capitalizeExerciseName(ex.name)) && ex.sets?.some(set => Number(set.reps) > 0));
+                    if (recent) {
+                        overviewSelectedExercise = capitalizeExerciseName(recent.name);
+                        break;
+                    }
+                }
+                if (!overviewSelectedExercise) {
+                    document.getElementById('overviewExerciseInput')?.focus();
+                    return;
+                }
+                overviewStrengthCollapsed = false;
+            } else {
+                overviewStrengthCollapsed = !overviewStrengthCollapsed;
+            }
             renderContent();
             document.getElementById('overviewStrengthToggle')?.focus({preventScroll:true});
         }
@@ -2691,7 +2758,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
         function pickOverviewExercise(index) {
             const name = overviewExerciseMatches[index];
             if (!name) return;
-            if (name !== overviewSelectedExercise) changeOverviewExercise(name);
+            if (name !== overviewSelectedExercise || overviewStrengthCollapsed) changeOverviewExercise(name);
             const input = document.getElementById('overviewExerciseInput');
             input.value = name;
             input.blur();
@@ -3377,7 +3444,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 if (/calf|calves|bắp chân/.test(name)) return 'Calves';
                 if (/hip thrust|glute|kickback|mông/.test(name)) return 'Glutes';
                 if (/romanian|rdl|leg curl|hamstring|đùi sau/.test(name)) return 'Hamstrings';
-                if (/squat|leg press|leg extension|quad|đùi trước/.test(name)) return 'Quads';
+                if (/squat|leg press|leg exten[st]ion|quad|đùi trước/.test(name)) return 'Quads';
             }
             if (category === 'Back') {
                 if (/shrug|trap|row|face pull/.test(name)) return 'Traps';
@@ -3455,8 +3522,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const category = ex && transferCategory(ex.name);
             const dropdown = input.nextElementSibling;
             const query = input.value.trim().toLowerCase();
-            const items = (window.appData.exerciseLibrary || []).filter(e => category && transferCategory(e.name) === category && capitalizeExerciseName(e.name) !== capitalizeExerciseName(ex.name) && e.name.toLowerCase().includes(query));
-            dropdown.innerHTML = items.length ? items.map(e => '<button type="button" class="exercise-option w-full text-left px-3 py-2 hover:bg-slate-800 text-xs text-slate-200 border-b border-slate-800/40" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="replaceExerciseWithTransfer(\'' + memberId + '\', ' + exIndex + ', decodeURIComponent(\'' + encodeURIComponent(e.name).replace(/'/g, '%27') + '\'))">' + '<span>' + escapeTextValue(e.name) + '</span><span class="text-[10px] text-amber-400">' + escapeTextValue(tr(EXERCISE_CATEGORIES[resolvedExerciseCategory(e)])) + '</span></button>').join('') : '<p class="px-3 py-2 text-[11px] text-slate-400">' + (category ? tr('Không có bài cùng nhóm cơ phù hợp. Nhập tên rồi nhấn Enter để kiểm tra.') : tr('Hãy phân loại bài hiện tại trong kho trước khi transfer.')) + '</p>';
+            const items = suggestExercises(query, (window.appData.exerciseLibrary || []).filter(e =>
+                category && transferCategory(e.name) === category && !hasExerciseName(log.exercises, e.name)));
+            dropdown.innerHTML = items.length ? items.map(e => '<button type="button" class="exercise-option w-full text-left px-3 py-2 hover:bg-slate-800 text-xs text-slate-200 border-b border-slate-800/40" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="replaceExerciseWithTransfer(\'' + memberId + '\', ' + exIndex + ', decodeURIComponent(\'' + encodeURIComponent(e.name).replace(/'/g, '%27') + '\'))">' + '<span>' + escapeTextValue(e.name) + '</span><span class="text-[10px] text-amber-400">' + escapeTextValue(tr(EXERCISE_CATEGORIES[resolvedExerciseCategory(e)])) + '</span></button>').join('') : '<p class="px-3 py-2 text-[11px] text-slate-400">' + (category ? tr('Hãy chọn bài cùng nhóm cơ trong kho.') : tr('Hãy phân loại bài hiện tại trong kho trước khi transfer.')) + '</p>';
             dropdown.classList.remove('hidden');
         }
 
@@ -3489,7 +3557,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const date = member && (member.selectedDate || getTodayISODate());
             const log = member && member.logs[date];
             const old = log && log.exercises[exIndex];
-            const to = capitalizeExerciseName(targetName), from = capitalizeExerciseName(old && (old.transferFrom || old.name));
+            const target = libraryExercise(targetName);
+            if (!target) { showToast(tr('Chọn bài trong kho hoặc nhập đúng tên'), 'error'); return; }
+            const to = capitalizeExerciseName(target.name), from = capitalizeExerciseName(old && (old.transferFrom || old.name));
             if (!old || !from || !to || to === from || to === capitalizeExerciseName(old.name)) return;
             const sourceCategory = transferCategory(from), targetCategory = transferCategory(to);
             if (!sourceCategory || !targetCategory) {
@@ -3503,7 +3573,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             }
             if (!member.strengthTransfers) member.strengthTransfers = {};
             member.strengthTransfers[to] = from;
-            const next = { name: to, transferFrom: from, sets: Array.from({length: Math.max(1, (old.sets || []).length)}, () => ({weight: '', reps: '', rir: 0})) };
+            const next = { name: target.name, transferFrom: from, sets: Array.from({length: Math.max(1, (old.sets || []).length)}, () => ({weight: '', reps: '', rir: 0})) };
             // Giữ nguyên kết quả đã nhập, chỉ thay trực tiếp một bài còn trống.
             const hasData = (old.sets || []).some(s => parseFloat(s.weight) > 0 || parseFloat(s.reps) > 0);
             if (hasData) log.exercises.splice(exIndex + 1, 0, next);
@@ -3862,13 +3932,12 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 <span class="trend-caption"><span class="trend-${pending ? 'pending' : trend.level}">${verdict}</span>
                 <span>${pending ? trendPctTxt(trend.pct) : asOf || countLabel(days.length,'buổi','workout')}</span></span>
             </button>`;
-            const pendingRow = pending ? `<tr class="border-t border-slate-800 text-white"><td class="px-2 py-1.5 whitespace-nowrap"><time datetime="${dateStr}">${loadFmtDate(dateStr)}</time></td><td colspan="3" class="px-2 py-1.5 text-center">${tr("Đang nhập...")}</td></tr>` : '';
+            const pendingRow = pending ? `<tr class="border-t border-slate-800 text-white"><td class="px-2 py-1.5 whitespace-nowrap"><time datetime="${dateStr}">${loadFmtDate(dateStr)}</time></td><td colspan="2" class="px-2 py-1.5 text-center">${tr("Đang nhập...")}</td></tr>` : '';
             const rows = pendingRow + days.slice().reverse().map(day => `
                 <tr class="border-t border-slate-800">
                     <td class="px-2 py-1.5 whitespace-nowrap"><time datetime="${day.date}">${loadFmtDate(day.date)}</time></td>
                     <td class="px-2 py-1.5 text-right trend-${day.level}">${trendPctTxt(day.pct)}</td>
                     <td class="px-2 py-1.5 text-right">${day.n} (${day.newCount})</td>
-                    <td class="px-2 py-1.5 text-right">${Math.round(day.recencyWeight * 100)}%</td>
                 </tr>`).join('');
             const details = `<section id="overviewTrendDetails" class="overview-module" hidden>
                 <h2>${tr("Sức mạnh")} · ${countLabel(visibleCount,'buổi gần đây','recent workout')}</h2>
@@ -3877,7 +3946,6 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                         <th scope="col">${tr("Ngày")}</th>
                         <th scope="col">${tr("Tăng/giảm")}</th>
                         <th scope="col">${tr("Số bài cũ (mới)")}</th>
-                        <th scope="col">${tr("Trọng số")}</th>
                     </tr></thead>
                     <tbody>${rows}</tbody>
                 </table>
@@ -3907,34 +3975,31 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             return true;
         }
 
-        // Giữ phần trống của thẻ 350ms để nhấc lên; chỉ lưu thứ tự khi thả tay.
         function startExerciseReorder(event, memberId, index) {
-            if (!event.isPrimary || event.button !== 0 || event.target.closest('input,textarea,select,button,a,summary,[data-set-input-hit-area]')) return;
-            const container = document.getElementById('memberExercisesContainer');
-            const member = appData.members.find(m=>m.id===memberId);
-            const date = member.selectedDate || getTodayISODate();
-            const order = member.logs[date].exercises.slice();
-            const card = event.currentTarget;
-            let dragging=false, destination=index;
-            const controller=new AbortController(), signal=controller.signal;
-            const timer=setTimeout(()=>{dragging=true;card.style.outline='2px solid #34d399';},350);
-            function finish(e){clearTimeout(timer);controller.abort();card.style.outline='';
-                if(dragging && e.type==='pointerup' && destination!==index) {
-                    moveLogExercise(memberId,date,index,destination,order);
-                    requestAnimationFrame(()=>document.getElementById('memberExercisesContainer')?.dispatchEvent(new CustomEvent('track-select-index',{detail:destination})));
-                }
+            const handle=event.target.closest('[data-track-drag-handle]');
+            if (!event.isPrimary || event.button!==0 || (!handle && event.target.closest(
+                'input,textarea,select,button,a,summary,label,[data-set-input-hit-area]'))) return;
+            const card=event.currentTarget, deck=card.parentElement;
+            if (!card.classList.contains('track-active') || deck.dataset.deleting || deck.dataset.reordering) return;
+            const member=appData.members.find(m=>m.id===memberId);
+            const date=member?.selectedDate || getTodayISODate();
+            const order=member?.logs?.[date]?.exercises?.slice();
+            if (!order || order.length<2) return;
+            if(handle)event.preventDefault();
+            startListReorder(event,deck,card,
+                to=>moveLogExercise(memberId,date,index,to,order),
+                ()=>refreshMemberExercises(memberId));
+        }
+
+        function nudgeExercise(event,memberId,index) {
+            if (!['ArrowUp','ArrowDown'].includes(event.key)) return;
+            event.preventDefault();
+            const member=appData.members.find(m=>m.id===memberId);
+            const date=member?.selectedDate || getTodayISODate();
+            const to=index+(event.key==='ArrowUp'?-1:1);
+            if(moveLogExercise(memberId,date,index,to)){
+                document.querySelector(`#memberExercisesContainer [data-exercise-index="${to}"] [data-track-drag-handle]`)?.focus({preventScroll:true});
             }
-            document.addEventListener('pointermove',e=>{
-                if(e.pointerId!==event.pointerId)return;
-                if(!dragging && Math.hypot(e.clientX-event.clientX,e.clientY-event.clientY)>10){finish(e);return;}
-                if(!dragging)return;
-                const bounds=container.getBoundingClientRect();
-                if(e.clientX<bounds.left+40)destination=Math.max(0,index-1);
-                else if(e.clientX>bounds.right-40)destination=Math.min(order.length-1,index+1);
-                else destination=index;
-            },{signal});
-            document.addEventListener('pointerup',finish,{signal});
-            document.addEventListener('pointercancel',finish,{signal});
         }
 
         // Auto-scroll and hit testing share the visible area between fixed controls.
@@ -3972,7 +4037,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const rect = card.getBoundingClientRect();
             const offsetY = event.clientY - rect.top;
             const others = Array.from(container.children).filter(el => el !== card);
-            const scroller = container.closest('.overflow-y-auto');
+            const scroller = container.matches('.track-deck') ? container : container.closest('.overflow-y-auto');
             const schedulePage = container.closest('#schedulePage');
             const mouseDrag = event.pointerType === 'mouse';
             const originalIndex = Array.from(container.children).indexOf(card);
@@ -3980,7 +4045,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             const sourceStyle = card.style.cssText;
             const animateCards = isTrack && !matchMedia('(prefers-reduced-motion: reduce)').matches;
             let pointerY = event.clientY, ghost = null, marker = null, frame = null;
-            const liftMotions = new Map();
+            const trackCounter = isTrack && document.getElementById('trackExercisePosition');
+            let startScroll=container.scrollTop, spacing=0;
+            const holdHandle=!!event.target.closest('[data-track-drag-handle]');
             let previewGap = false;
             const previewGapSize = 30;
             let finished = false, lastTime = null, destination = originalIndex;
@@ -3988,13 +4055,12 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
 
             function finish(e) {
                 if (finished || e.pointerId !== pointerId) return;
-                if (e.type === 'pointerup' && ghost && container.isConnected) {
+                if (e.type === 'pointerup' && ghost && container.isConnected && card.isConnected) {
                     if (Number.isFinite(e.clientY)) pointerY = e.clientY;
                     paint();
                 }
                 finished = true;
                 clearTimeout(holdTimer);
-                liftMotions.forEach(animation => animation.cancel());
                 cancelAnimationFrame(frame);
                 document.removeEventListener('pointermove', move);
                 document.removeEventListener('touchmove', touchMove);
@@ -4017,14 +4083,14 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 delete container.dataset.reordering;
                 container.dispatchEvent(new Event('track-reorder-end'));
                 card.classList.remove('opacity-30', 'ring-2', 'ring-emerald-400');
-                if (!container.isConnected) return;
+                if (!container.isConnected || !card.isConnected) return;
                 if (e.type === 'pointerup' && destination !== originalIndex) {
                     if (!commit(destination)) redraw();
                 } else if (isTrack) {
                     // A cancelled or out-of-range drop keeps the same card and order.
                     container.dispatchEvent(new CustomEvent('track-select-index', {detail:originalIndex}));
                 }
-                if (e.type === 'pointerup' && animateCards) {
+                if (e.type === 'pointerup' && animateCards && destination!==originalIndex) {
                     // Settle the real card after saving; never delay the data update for animation.
                     requestAnimationFrame(() => {
                         const deck = document.getElementById('memberExercisesContainer');
@@ -4057,8 +4123,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 if (e.pointerId !== pointerId) return;
                 pointerY = e.clientY;
                 const distance = Math.hypot(e.clientX - event.clientX, e.clientY - event.clientY);
-                if (!ghost && distance > ((fromHandle || mouseDrag) ? 3 : 12)) {
-                    if (fromHandle || mouseDrag) { clearTimeout(holdTimer); lift(); }
+                if (!ghost && distance > ((fromHandle || (mouseDrag && !isTrack)) ? 3 : 12)) {
+                    if (fromHandle || holdHandle || (mouseDrag && !isTrack)) { clearTimeout(holdTimer); lift(); }
                     else { cancel(); return; }
                 }
                 if (ghost) {
@@ -4071,15 +4137,28 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             // Chỉ di chuyển lớp nổi và vạch thả; không chèn lại các bài khi đang kéo.
             function paint() {
                 ghost.style.transform = 'translate3d(0,' + (pointerY - offsetY - rect.top) + 'px,0)';
-                // Hit-test unshifted positions so avoidance animations cannot move the drop target.
-                const bounds = others.map(el => {
-                    const box = el.getBoundingClientRect();
-                    const style = getComputedStyle(el);
-                    const liftShift = liftMotions.get(el)?.playState === 'running' && style.transform !== 'none'
-                        ? new DOMMatrixReadOnly(style.transform).m42 : 0;
-                    const shift = (animateCards ? (parseFloat(style.translate.split(' ')[1]) || 0) : 0) + liftShift;
-                    return {top:box.top - shift, bottom:box.bottom - shift, height:box.height};
-                });
+                if (isTrack) {
+                    // Use layout offsets, unaffected by the animated shifts of neighboring cards.
+                    const dy=pointerY-event.clientY+container.scrollTop-startScroll;
+                    const travel=rect.height+spacing;
+                    const start=card.offsetTop, end=start+rect.height;
+                    let target=originalIndex;
+                    for(const el of others){
+                        const i=Number(el.dataset.exerciseIndex);
+                        const threshold=Math.min(el.offsetHeight/2,100);
+                        if(i<originalIndex && start+dy<el.offsetTop+el.offsetHeight-threshold)target=Math.min(target,i);
+                        if(i>originalIndex && end+dy>el.offsetTop+threshold)target=Math.max(target,i);
+                    }
+                    destination=target;
+                    for(const el of others){
+                        const i=Number(el.dataset.exerciseIndex);
+                        const shift=i>=target && i<originalIndex ? travel : i>originalIndex && i<=target ? -travel : 0;
+                        if(el.style.getPropertyValue('--reorder-shift')!==shift+'px')el.style.setProperty('--reorder-shift',shift+'px');
+                    }
+                    if(trackCounter)trackCounter.textContent=tr('Bài')+' '+(target+1)+'/'+(others.length+1);
+                    return;
+                }
+                const bounds=others.map(el=>el.getBoundingClientRect());
                 const draggedTop = pointerY - offsetY;
                 const gapPositions = Array.from({length:bounds.length + 1}, (_, i) => {
                     const before = bounds[i - 1], after = bounds[i];
@@ -4090,52 +4169,29 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 gapPositions.forEach((position, i) => {
                     if (Math.abs(draggedTop - position) < Math.abs(draggedTop - gapPositions[target])) target = i;
                 });
-                // Drops beyond the visible deck are explicit first/last positions.
-                const dropBounds = isTrack ? managementDragBounds(scroller) : null;
-                const above = isTrack && (pointerY <= dropBounds.top || draggedTop <= gapPositions[0]);
-                const below = isTrack && (pointerY >= dropBounds.bottom || draggedTop >= gapPositions[gapPositions.length - 1]);
-                if (above) target = 0;
-                else if (below) target = others.length;
-                const gapDistance = Math.abs(draggedTop - gapPositions[target]);
-                const nearGap = above || below || gapDistance <= 36;
-                const acceptedGap = above || below || gapDistance <= 90;
-                destination = isTrack && !acceptedGap ? originalIndex : target;
-                if (animateCards && previewGap) others.forEach((el, i) => {
-                    const shift = (nearGap ? (i >= target ? previewGapSize / 2 : -previewGapSize / 2) : 0) + 'px';
-                    if (el.style.getPropertyValue('--reorder-shift') !== shift) el.style.setProperty('--reorder-shift', shift);
-                });
-                // Follow the visible gap while hit-testing against stable, unshifted positions.
-                const live = animateCards && previewGap ? others.map(el => el.getBoundingClientRect()) : bounds;
-                const before = live[target - 1], after = live[target];
+                destination=target;
+                const before=bounds[target-1],after=bounds[target];
                 const lineY = before && after ? (before.bottom + after.top) / 2
                     : after ? after.top - (previewGap ? previewGapSize / 2 : 4)
                     : before ? before.bottom + (previewGap ? previewGapSize / 2 : 4) : rect.top;
                 marker.style.transform = 'translate3d(0,' + lineY + 'px,0)';
-                const visible = (schedulePage || animateCards) ? managementDragBounds(scroller) : null;
+                const visible = schedulePage ? managementDragBounds(scroller) : null;
                 marker.style.opacity = destination === originalIndex || (visible && (lineY < visible.top || lineY >= visible.bottom)) ? '0' : '1';
             }
             function tick(now) {
                 if (finished) return;
-                if (!container.isConnected) { cancel(); return; }
-                const viewport = scroller ? scroller.getBoundingClientRect() : { top: 30, bottom: window.innerHeight - 40 };
-                const dt = lastTime === null ? 1 / 60 : Math.min(0.032, Math.max(0, (now - lastTime) / 1000));
-                lastTime = now;
-                const edge = 60;
-                const up = Math.min(1, Math.max(0, (viewport.top + edge - pointerY) / edge));
-                const down = Math.min(1, Math.max(0, (pointerY - viewport.bottom + edge) / edge));
-                const scroll = (down - up) * 600 * dt;
-                if (schedulePage) scrollManagementDrag(scroller, pointerY, dt);
-                else if (scroll) {
-                    if (scroller) scroller.scrollTop += scroll;
-                    else window.scrollBy(0, scroll);
-                }
+                if (!container.isConnected || !card.isConnected) { cancel(); return; }
+                const dt=lastTime===null?1/60:Math.min(.032,Math.max(0,(now-lastTime)/1000));
+                lastTime=now;
+                if(!isTrack || previewGap)scrollManagementDrag(scroller,pointerY,dt);
                 paint();
                 frame = requestAnimationFrame(tick);
             }
             function lift() {
                 if (ghost || finished) return;
-                if (!container.isConnected) { cancel(); return; }
+                if (!container.isConnected || !card.isConnected) { cancel(); return; }
                 document.activeElement?.blur();
+                if(!card.isConnected){cancel();return;}
                 window.getSelection()?.removeAllRanges();
                 root.classList.add('exercise-reordering');
                 container.dataset.reordering = 'true';
@@ -4186,21 +4242,15 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     zIndex: '101', willChange: 'transform'
                 });
                 (schedulePage || document.body).appendChild(ghost);
-                if (animateCards) {
-                    ghost.classList.add('track-drag-bubble');
-                }
                 document.body.appendChild(marker);
                 if (isTrack) {
-                    const beforeLift = new Map(others.map(el => [el, el.offsetTop]));
+                    startScroll=container.scrollTop;
+                    spacing=parseFloat(getComputedStyle(container).rowGap)||0;
                     card.classList.add('track-drag-source');
-                    card.style.setProperty('display', 'none', 'important');
-                    ghost.style.boxShadow = '0 0 0 1px #34d399';
-                    if (animateCards) others.forEach(el => {
-                        const distance = beforeLift.get(el) - el.offsetTop;
-                        if (Math.abs(distance) < 1) return;
-                        liftMotions.set(el, el.animate([{transform:'translateY(' + distance + 'px) scale(.97)'}, {transform:'translateY(0) scale(.97)'}],
-                            {duration:500, easing:'cubic-bezier(.2,.75,.25,1)'}));
-                    });
+                    ghost.classList.add('track-drag-bubble');
+                    ghost.style.opacity='1';
+                    ghost.style.boxShadow='0 0 0 2px var(--ui-accent), 0 20px 50px #0008';
+                    if(animateCards)ghost.animate([{scale:'1'},{scale:'1.025'}],{duration:160,fill:'forwards',easing:'ease-out'});
                 } else card.classList.add('opacity-30', 'ring-2', 'ring-emerald-400');
                 paint();
                 frame = requestAnimationFrame(tick);
@@ -4413,7 +4463,6 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     <div class="bg-cardbg border border-dashed border-slate-700 rounded-2xl p-8 text-center text-slate-400">
                         <i class="fa-solid fa-dumbbell text-3xl mb-2 text-slate-600 block"></i>
                         <p class="text-xs">${tr("Chưa có bài tập nào được ghi lại cho ngày này.")}</p>
-                        <p class="text-[11px] text-slate-500 mt-1">${tr("Bấm \"+ Thêm bài tập\" hoặc Nạp Mẫu Routine để bắt đầu!")}</p>
                     </div>
                 `;
             }
@@ -4428,13 +4477,16 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     <div data-exercise-index="${exIndex}" data-exercise-name="${escapeAttrValue(ex.name || '')}" onpointerenter="if(event.pointerType === 'mouse') prepareSetAdvice(this, '${member.id}', ${exIndex})" onpointerdown="startExerciseReorder(event, '${member.id}', ${exIndex})" oncontextmenu="if(!event.target.closest('input,textarea,select')) event.preventDefault()" class="bg-cardbg border border-slate-500/80 rounded-xl p-2.5 shadow-md space-y-1.5 relative">
                         <div class="flex justify-between items-center gap-2 border-b border-slate-700 pb-2">
                             <div class="flex flex-1 min-w-0 items-center gap-1.5">
+                            <button type="button" data-track-drag-handle
+                                onkeydown="nudgeExercise(event,'${member.id}',${exIndex})" title="${tr('Kéo để đổi thứ tự bài tập')}"
+                                aria-label="${tr('Kéo để đổi thứ tự bài tập')} · ${exIndex+1}"><i class="fa-solid fa-grip-vertical" aria-hidden="true"></i></button>
                             ${ex.transferFrom ? `<div data-exercise-title class="flex-1 min-w-0 max-w-xs bg-slate-900 border border-slate-500 rounded-lg px-2.5 py-1 text-sm font-extrabold text-white" title="${tr("Bài trước khi transfer")}">${escapeTextValue(ex.transferFrom)}</div>` : `
                             <div class="flex-1 min-w-0 max-w-xs relative predictive-input-container">
                                 <input data-exercise-title type="text" value="${String(ex.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" placeholder="${tr('Nhập tên bài tập…')}" autocomplete="off"
                                     onfocus="focusSetAdvice(this, '${member.id}', ${exIndex}); showPredictiveDropdown(this, '${member.id}', ${exIndex})"
                                     oninput="handlePredictiveInput(this, '${member.id}', ${exIndex})"
                                     onchange="commitExerciseNameInput(this, '${member.id}', ${exIndex})"
-                                    onkeydown="if(event.key==='Enter' &amp;&amp; !event.isComposing){event.preventDefault(); commitExerciseNameInput(this, '${member.id}', ${exIndex}, true)}" title="${tr("Chọn tên trong gợi ý; tên mới nhấn Enter để lưu")}"
+                                    onkeydown="if(event.key==='Enter' &amp;&amp; !event.isComposing){event.preventDefault(); commitExerciseNameInput(this, '${member.id}', ${exIndex}, true)}" title="${tr("Chọn bài trong kho hoặc nhập đúng tên")}"
                                     class="w-full max-w-xs bg-slate-900 border border-slate-500 rounded-lg px-2.5 py-1 text-sm text-white font-extrabold focus:outline-none">
                                 <div id="pred_dropdown_${exIndex}" class="hidden absolute top-full left-0 right-0 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-30 max-h-48 overflow-y-auto"></div>
                             </div>`}
@@ -4501,10 +4553,11 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             
             const member = window.appData.members.find(m => m.id === memberId);
             const exercises = member?.logs[member.selectedDate || getTodayISODate()]?.exercises || [];
-            const filtered = lib.filter(e => e.name.toLowerCase().includes(q) && !hasExerciseName(exercises, e.name, exIndex));
+            const filtered = suggestExercises(q, lib.filter(e => !hasExerciseName(exercises, e.name, exIndex)));
 
             if (filtered.length === 0) {
-                dropdown.classList.add('hidden');
+                dropdown.innerHTML = `<p class="px-3 py-2 text-xs">${tr("Không có bài phù hợp. Hãy kiểm tra tên hoặc thêm bài trong Kho Bài.")}</p>`;
+                dropdown.classList.remove('hidden');
                 return;
             }
 
@@ -4531,7 +4584,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             try { exName = decodeURIComponent(encodedName); } catch (e) {}
             const dropdown = document.getElementById(`pred_dropdown_${exIndex}`);
             const input = dropdown?.previousElementSibling;
-            if (input) input.value = exName;
+            const match = libraryExercise(exName);
+            if (!match) { refreshMemberExercises(memberId); return; }
+            if (input) input.value = match.name;
             hideAllPredictiveDropdowns();
             updateExerciseName(memberId, exIndex, exName, input);
         }
@@ -4600,27 +4655,40 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             }
         }
 
-        function commitExerciseNameInput(input, memberId, index, confirmed = false) {
-            const member = window.appData.members.find(m => m.id === memberId);
-            const ex = member && member.logs[member.selectedDate || getTodayISODate()]?.exercises[index];
-            if (!ex) return;
-            const name = capitalizeExerciseName(input.value);
-            const match = (window.appData.exerciseLibrary || []).find(e => capitalizeExerciseName(e.name) === name);
-            if (!name || (!match && !confirmed)) { input.value = ex.name || ''; return; }
-            input.value = match ? match.name : name;
-            if (capitalizeExerciseName(ex.name) === name) return;
-            updateExerciseName(memberId, index, input.value);
+        function libraryExercise(name) {
+            const key = capitalizeExerciseName(name);
+            return key && (window.appData.exerciseLibrary || []).find(e => capitalizeExerciseName(e.name) === key);
         }
 
-        function commitRoutineNameInput(input, routineIndex, index, confirmed = false) {
+        function checkedExerciseName(input, exercise, enter) {
+            if (!exercise) return;
+            const match = libraryExercise(input.value);
+            if (!match) {
+                if (enter) {
+                    showToast(tr('Chọn bài trong kho hoặc nhập đúng tên'), 'error');
+                    input.focus();
+                } else {
+                    input.value = exercise.name || '';
+                    input.nextElementSibling?.classList.add('hidden');
+                }
+                return;
+            }
+            input.value = match.name;
+            input.nextElementSibling?.classList.add('hidden');
+            if (exercise.name !== match.name) return match.name;
+        }
+
+        function commitExerciseNameInput(input, memberId, index, enter = false) {
+            const member = window.appData.members.find(m => m.id === memberId);
+            const ex = member?.logs[member.selectedDate || getTodayISODate()]?.exercises[index];
+            const name = checkedExerciseName(input, ex, enter);
+            if (name) updateExerciseName(memberId, index, name);
+        }
+
+        function commitRoutineNameInput(input, routineIndex, index, enter = false) {
             const ex = window.appData.routines?.[routineIndex]?.exercises?.[index];
-            if (!ex) return;
-            const name = capitalizeExerciseName(input.value);
-            const match = (window.appData.exerciseLibrary || []).find(e => capitalizeExerciseName(e.name) === name);
-            if (!name || (!match && !confirmed)) { input.value = ex.name || ''; return; }
-            input.value = match ? match.name : name;
-            if (capitalizeExerciseName(ex.name) === name) return;
-            updateRoutineExerciseName(routineIndex, index, input.value);
+            const name = checkedExerciseName(input, ex, enter);
+            if (name) updateRoutineExerciseName(routineIndex, index, name);
         }
 
         function updateExerciseName(memberId, exIndex, nameVal, keepInput) {
@@ -4629,7 +4697,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 const dateStr = member.selectedDate || getTodayISODate();
                 const log = member.logs[dateStr];
                 if (log && log.exercises[exIndex]) {
-                    const capName = capitalizeExerciseName(nameVal);
+                    const capName = libraryExercise(nameVal)?.name;
+                    if (!capName) return;
                     if(hasExerciseName(log.exercises, capName, exIndex)) {
                         const input=keepInput || document.querySelector('[data-exercise-index="'+exIndex+'"] input');
                         if(input)input.value=log.exercises[exIndex].name||'';
@@ -4638,14 +4707,6 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
 
                     log.exercises[exIndex].name = capName;
                     
-                    // Tự động lưu bài mới vào Kho nếu chưa có
-                    if (capName) {
-                        const existsInLib = (window.appData.exerciseLibrary || []).some(e => e.name.toLowerCase() === capName.toLowerCase());
-                        if (!existsInLib) {
-                            window.appData.exerciseLibrary.push({ name: capName, category: 'Khác' });
-                        }
-                    }
-
                     persistData();
                     const card = keepInput?.closest('[data-exercise-index]');
                     if (card && document.activeElement === keepInput) {
@@ -4905,8 +4966,9 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
 
                 const exercises = member.logs[dateStr].exercises;
                 let added = 0;
+                const missing = (routine.exercises || []).filter(ex => ex.name && !libraryExercise(ex.name));
                 (routine.exercises || []).forEach(ex => {
-                    const name = capitalizeExerciseName(ex.name);
+                    const name = libraryExercise(ex.name)?.name;
                     if (!name || hasExerciseName(exercises, name)) return;
                     exercises.push({
                         name,
@@ -4915,6 +4977,12 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     added++;
                 });
 
+                if (missing.length) {
+                    if (added) { persistData(); renderContent(); }
+                    showToast(isEnglish() ? `Added ${added}. Skipped ${missing.length} missing from the library. Check Schedule.` :
+                        `Đã thêm ${added} bài. Bỏ qua ${missing.length} bài ngoài kho. Kiểm tra Lịch Tập.`);
+                    return;
+                }
                 if (!added) {
                     showToast(tr('Không có bài mới để thêm từ mẫu này.'));
                     return;
@@ -4994,6 +5062,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                     html += `
                         <div data-library-exercise="${item.originalIndex}" onpointerdown="startLibraryCategoryDrag(event, ${item.originalIndex})" oncontextmenu="event.preventDefault()" style="touch-action:none; -webkit-user-select:none; user-select:none" title="${tr("Kéo sang nhóm cơ khác")}" class="library-exercise-chip inline-flex items-center gap-1.5 max-w-full bg-slate-800/90 border border-slate-700 rounded-lg pl-2.5 pr-1.5 py-1.5 cursor-grab active:cursor-grabbing">
                             <span class="text-[11px] font-semibold text-slate-200 break-words">${escapeHtml(item.name)}</span>
+                            <button type="button" class="rename-exercise" aria-label="${isEnglish() ? 'Rename' : 'Đổi tên'} ${escapeAttrValue(item.name)}" onclick="openExerciseRename(${item.originalIndex})"><i class="fa-solid fa-pen" aria-hidden="true"></i></button>
                             <button type="button" aria-label="${isEnglish() ? `Remove ${escapeHtml(item.name)} from the library` : `Xóa ${escapeHtml(item.name)} khỏi kho`}" title="${tr("Xóa bài tập")}" onclick="removeExerciseFromLibrary(${item.originalIndex})" class="shrink-0 text-slate-500 hover:text-rose-400 px-0.5 transition-colors">
                                 <i class="fa-solid fa-xmark"></i>
                             </button>
@@ -5106,6 +5175,56 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             showToast(tr("Đã thêm bài tập vào kho!"));
         }
 
+        function openExerciseRename(index) {
+            const exercise = window.appData.exerciseLibrary[index];
+            if (!exercise) return;
+            const original = exercise.name;
+            const key = capitalizeExerciseName(original);
+            const dialog = document.getElementById('renameExerciseDialog');
+            const input = dialog.querySelector('input');
+            const status = dialog.querySelector('p');
+            const en = isEnglish();
+            dialog.querySelector('label').textContent = en ? 'Rename exercise' : 'Đổi tên bài tập';
+            dialog.querySelector('[type=button]').textContent = en ? 'Cancel' : 'Hủy';
+            dialog.querySelector('[type=submit]').textContent = en ? 'Save' : 'Lưu';
+            status.textContent = en ? 'Updates all routines. Logged workouts keep the original name.' :
+                'Cập nhật mọi mẫu lịch. Các buổi đã ghi vẫn giữ tên cũ.';
+            input.value = original;
+            dialog.querySelector('form').onsubmit = event => {
+                event.preventDefault();
+                const name = input.value.trim().replace(/\s+/g, ' ');
+                const {exerciseLibrary, routines = []} = window.appData;
+                if (!name) { input.focus(); return; }
+                if (exerciseLibrary[index] !== exercise || exercise.name !== original) {
+                    dialog.close();
+                    renderExerciseLibraryModalList();
+                    showToast(en ? 'Library changed. Please try again.' : 'Kho vừa thay đổi. Hãy thử lại.', 'error');
+                    return;
+                }
+                if (hasExerciseName(exerciseLibrary, name, index)) {
+                    status.textContent = tr('Bài tập này đã có trong kho!');
+                    return;
+                }
+                const affected = routines.filter(r => hasExerciseName(r.exercises, original));
+                if (capitalizeExerciseName(name) !== key && affected.some(r => hasExerciseName(r.exercises, name))) {
+                    status.textContent = en ? 'This would duplicate an exercise in a routine.' : 'Tên này sẽ làm trùng bài trong một mẫu lịch.';
+                    return;
+                }
+                exercise.name = name;
+                for (const routine of affected) {
+                    for (const ex of routine.exercises) {
+                        if (capitalizeExerciseName(ex.name) === key) ex.name = name;
+                    }
+                }
+                dialog.close();
+                persistData();
+                document.getElementById('libraryQuery').value = '';
+                renderExerciseLibraryModalList();
+            };
+            dialog.showModal();
+            input.select();
+        }
+
         function removeExerciseFromLibrary(index) {
             if (window.appData.exerciseLibrary && window.appData.exerciseLibrary[index]) {
                 window.appData.exerciseLibrary.splice(index, 1);
@@ -5159,6 +5278,62 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             persistData();
         }
 
+        // Compare spelling only for suggestions. Never change a routine from this score.
+        function exerciseSpellingKey(name) {
+            return name.normalize('NFD').toLowerCase().replace(/đ/g, 'd').replace(/[\u0300-\u036f]|[^a-z0-9]/g, '');
+        }
+
+        function exerciseSpellingDistance(a, b) {
+            const row = Array.from({length:b.length + 1}, (_, i) => i);
+            for (let i = 1; i <= a.length; i++) {
+                let diagonal = row[0];
+                row[0] = i;
+                for (let j = 1; j <= b.length; j++) {
+                    const above = row[j];
+                    row[j] = Math.min(above + 1, row[j-1] + 1, diagonal + (a[i-1] === b[j-1] ? 0 : 1));
+                    diagonal = above;
+                }
+            }
+            return row[b.length];
+        }
+
+        function suggestExercises(query, candidates, spellingOnly = false) {
+            const term = exerciseSpellingKey(query);
+            if (!term) return query.trim() ? [] : candidates;
+            const limit = Math.min(4, Math.floor(term.length * 0.35));
+            const results = [];
+            for (const item of candidates) {
+                const key = exerciseSpellingKey(item.name);
+                const pos = key.indexOf(term);
+                let score;
+                if (key === term) score = 0;
+                else if (!spellingOnly && pos >= 0) score = pos === 0 ? 1 : 2;
+                else if (!spellingOnly && term.length >= 2 && item.name.split(/\s+/).map(w => exerciseSpellingKey(w)[0]).join('') === term) score = 3;
+                else {
+                    if (term.length > 100 || Math.abs(term.length - key.length) > limit) continue;
+                    const distance = exerciseSpellingDistance(term, key);
+                    if (distance > limit) continue;
+                    score = 4 + distance;
+                }
+                results.push({item, score});
+            }
+            return results.sort((a,b) => a.score - b.score).map(result => result.item);
+        }
+
+        function routineNameWarning(name, rIndex, exIdx, library, used) {
+            const key = capitalizeExerciseName(name);
+            if (!key || library.has(key)) return '';
+            const available = Array.from(library.values()).filter(item => !used.has(capitalizeExerciseName(item.name)));
+            const suggestion = suggestExercises(name, available, true)[0]?.name;
+            const en = isEnglish();
+            return `<div class="routine-warning">
+                <span><i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> ${en ? 'Missing from library' : 'Không có trong kho'}</span>
+                ${suggestion ? `<button type="button" class="use-suggestion" data-name="${encodeURIComponent(suggestion)}"
+                    onclick="selectRoutinePredictiveExercise(${rIndex}, ${exIdx}, this.dataset.name)">${en ? 'Use' : 'Đổi sang'} <strong>${escapeTextValue(suggestion)}</strong></button>` : ''}
+                <button type="button" class="pick-replacement" onclick="this.closest('.routine-exercise-row').querySelector('input').focus()">${en ? 'Choose another' : 'Chọn bài khác'}</button>
+            </div>`;
+        }
+
         function renderRoutinesList() {
             const container = document.getElementById('routinesListContainer');
             if (!container) return;
@@ -5169,8 +5344,10 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 return;
             }
 
-            let html = `<datalist id="routineExerciseSuggestions">${(window.appData.exerciseLibrary || []).map(e => `<option value="${String(e.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"></option>`).join('')}</datalist>`;
+            const library = new Map((window.appData.exerciseLibrary || []).map(item => [capitalizeExerciseName(item.name), item]));
+            let html = '';
             routines.forEach((r, rIndex) => {
+                const used = new Set((r.exercises || []).map(ex => capitalizeExerciseName(ex.name)));
                 html += `
                     <div class="routine-card bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-3">
                         <div class="flex justify-between items-center gap-2">
@@ -5185,18 +5362,19 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                             ${(r.exercises || []).map((ex, exIdx) => `
                                 <div data-routine-exercise-index="${exIdx}" class="routine-exercise-row flex items-center gap-2 px-2 py-1 rounded-lg">
                                     <button type="button" data-routine-drag-handle title="${tr("Kéo để đổi thứ tự bài tập")}" aria-label="${isEnglish()?'Drag exercise':'Kéo bài tập'} ${exIdx + 1}" onpointerdown="event.stopPropagation(); startRoutineExerciseReorder(event, ${rIndex}, ${exIdx})" oncontextmenu="event.preventDefault()" style="touch-action: none; -webkit-touch-callout: none;" class="shrink-0 cursor-grab active:cursor-grabbing text-slate-300 hover:text-emerald-400 bg-slate-900 px-2 py-1 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"><svg width="12" height="20" viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="pointer-events-none"><path d="M12 14V3m-5 5 5-5 5 5M3 18h18M12 22v11m-5-5 5 5 5-5"/></svg></button>
-                                    <div class="relative flex-1 routine-predictive-container">
+                                    <div class="relative flex-1 min-w-0 routine-predictive-container">
                                         <input data-exercise-title type="text" value="${String(ex.name || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}" placeholder="${tr('Nhập tên bài tập…')}" autocomplete="off"
                                             onfocus="showRoutinePredictiveDropdown(this, ${rIndex}, ${exIdx})"
                                             oninput="filterRoutinePredictiveOptions(this.value, ${rIndex}, ${exIdx})"
                                             onchange="commitRoutineNameInput(this, ${rIndex}, ${exIdx})"
-                                            onkeydown="if(event.key==='Enter' &amp;&amp; !event.isComposing){event.preventDefault(); commitRoutineNameInput(this, ${rIndex}, ${exIdx}, true)}" title="${tr("Chọn tên trong gợi ý; tên mới nhấn Enter để lưu")}"
+                                            onkeydown="if(event.key==='Enter' &amp;&amp; !event.isComposing){event.preventDefault(); commitRoutineNameInput(this, ${rIndex}, ${exIdx}, true)}" title="${tr("Chọn bài trong kho hoặc nhập đúng tên")}"
                                             class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-indigo-500 w-full">
                                         <div id="routine_pred_dropdown_${rIndex}_${exIdx}" class="hidden absolute top-full left-0 right-0 mt-1 bg-slate-900 border border-slate-700 rounded-xl shadow-2xl z-40 max-h-48 overflow-y-auto"></div>
                                     </div>
                                     <button aria-label="${tr('Xóa bài khỏi mẫu')}" onpointerdown="event.preventDefault()" onclick="deleteRoutineExercise(${rIndex}, ${exIdx})" class="text-slate-600 hover:text-rose-400 p-1 text-xs">
                                         <i class="fa-solid fa-xmark"></i>
                                     </button>
+                                    ${routineNameWarning(ex.name, rIndex, exIdx, library, used)}
                                 </div>
                             `).join('')}
                             </div>
@@ -5279,9 +5457,14 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
         }
 
         // Autocomplete cho chỉnh sửa mẫu buổi tập, dùng cùng Kho Bài Tập như ô thêm bài trong nhật ký hôm nay.
-        function showRoutinePredictiveDropdown(inputEl, rIndex, exIdx) {
+        function hideAllRoutinePredictiveDropdowns() {
             document.querySelectorAll('[id^="routine_pred_dropdown_"]').forEach(el => el.classList.add('hidden'));
-            filterRoutinePredictiveOptions(inputEl.value, rIndex, exIdx);
+        }
+
+        function showRoutinePredictiveDropdown(inputEl, rIndex, exIdx) {
+            hideAllRoutinePredictiveDropdowns();
+            inputEl.select();
+            filterRoutinePredictiveOptions('', rIndex, exIdx);
         }
 
         function filterRoutinePredictiveOptions(query, rIndex, exIdx) {
@@ -5289,9 +5472,10 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
             if (!dropdown) return;
             const q = (query || '').toLocaleLowerCase().trim();
             const library = window.appData.exerciseLibrary || [];
-            const filtered = library.filter(e => (e.name || '').toLocaleLowerCase().includes(q));
+            const exercises = window.appData.routines[rIndex].exercises;
+            const filtered = suggestExercises(q, library.filter(e => !hasExerciseName(exercises, e.name, exIdx)));
             if (!filtered.length) {
-                dropdown.innerHTML = `<div class="px-3 py-2 text-xs text-slate-500">${tr("Không tìm thấy bài tập trong kho. Bạn vẫn có thể nhập tên mới.")}</div>`;
+                dropdown.innerHTML = `<div class="px-3 py-2 text-xs text-slate-500">${tr("Không có bài phù hợp. Hãy kiểm tra tên hoặc thêm bài trong Kho Bài.")}</div>`;
                 dropdown.classList.remove('hidden');
                 return;
             }
@@ -5299,7 +5483,7 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
                 const safeName = String(e.name || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
                 const encodedName = encodeURIComponent(e.name || '');
                 const safeCategory = String(tr(EXERCISE_CATEGORIES[resolvedExerciseCategory(e)])).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-                return `<div onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="selectRoutinePredictiveExercise(${rIndex}, ${exIdx}, '${encodedName}')" class="exercise-option px-3 py-2 hover:bg-slate-800 text-xs text-white cursor-pointer flex justify-between items-center border-b border-slate-800/40 last:border-0"><span class="font-bold text-slate-200">${safeName}</span><span class="text-[10px] bg-slate-800 text-amber-400 px-1.5 py-0.5 rounded border border-slate-700">${safeCategory}</span></div>`;
+                return `<button type="button" data-name="${encodedName}" onpointerdown="event.preventDefault()" onmousedown="event.preventDefault()" onclick="selectRoutinePredictiveExercise(${rIndex}, ${exIdx}, this.dataset.name)" class="exercise-option px-3 py-2 hover:bg-slate-800 text-xs text-white cursor-pointer flex justify-between items-center border-b border-slate-800/40 last:border-0"><span class="font-bold text-slate-200">${safeName}</span><span class="text-[10px] bg-slate-800 text-amber-400 px-1.5 py-0.5 rounded border border-slate-700">${safeCategory}</span></button>`;
             }).join('');
             dropdown.classList.remove('hidden');
         }
@@ -5314,13 +5498,8 @@ cách deploy hiện tại. Chỉ thêm comment phân vùng, không đổi logic.
 
         function updateRoutineExerciseName(rIndex, exIdx, val) {
             if (window.appData.routines && window.appData.routines[rIndex] && window.appData.routines[rIndex].exercises[exIdx]) {
-                const rawName = (val || '').trim();
-                const library = window.appData.exerciseLibrary || [];
-                // Tự chuẩn hóa tên theo Kho Bài Tập nếu khớp tên (không phân biệt hoa/thường).
-                const match = library.find(e =>
-                    (e.name || '').trim().toLocaleLowerCase() === rawName.toLocaleLowerCase()
-                );
-                const correctedName = match ? match.name : capitalizeExerciseName(rawName);
+                const correctedName = libraryExercise(val)?.name;
+                if (!correctedName) { renderRoutinesList(); return; }
                 if (hasExerciseName(window.appData.routines[rIndex].exercises, correctedName, exIdx)) {
                     showToast(tr('Bài này đã có trong mẫu buổi tập.'), 'error');
                     renderRoutinesList();

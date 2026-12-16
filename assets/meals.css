@@ -1,0 +1,216 @@
+
+/* Meal summary and daily log */
+html:root body > header+div #desktopMeals[aria-current=page] {background:var(--ui-accent-soft);color:var(--ui-accent)}
+html:root body .overview-secondary button.meal-card {color:var(--ui-text);text-align:left;background:var(--ui-panel)}
+.meal-card .meal-total {font-size:26px;line-height:1.2;margin-top:15px;letter-spacing:-.5px;overflow-wrap:anywhere}
+.meal-card .meal-total small {font-size:13px;letter-spacing:0;color:var(--ui-muted);font-weight:500}
+.meal-card .meal-today {display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ui-muted);margin-top:auto}
+.meal-today i {color:var(--ui-accent)}
+.meals {color:var(--ui-text);font-size:14px;font-variant-numeric:tabular-nums;line-height:1.4}
+.meals [hidden] {display:none!important}
+.meals small {display:block;font-size:12px;color:var(--ui-muted);font-weight:500}
+.meals button {min-height:42px;touch-action:manipulation}
+.meals button:disabled {opacity:.35}
+.meals :is(input,select,button):focus-visible {outline:2px solid var(--ui-accent)!important;outline-offset:1px}
+#mealPage {max-width:760px;margin:0 auto;display:grid;gap:14px;padding-bottom:24px}
+.food-nav,.food-meta,.food-head,.food-entry,.food-line,.food-tools,.food-actions,.food-sum {
+ display:flex;align-items:center;gap:12px;justify-content:space-between
+}
+.food-nav button,.food-head button,.food-actions [data-remove] {width:42px;flex-shrink:0;background:var(--ui-panel);border-radius:14px}
+.food-nav label {position:relative;font-size:16px;font-weight:700;display:flex;align-items:center;gap:10px;min-height:44px}
+.food-nav i,.food-meta i {color:var(--ui-accent)}
+.food-nav input {position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.food-nav label:focus-within {outline:2px solid var(--ui-accent);border-radius:10px}
+.food-nav input::-webkit-calendar-picker-indicator {position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.food-hero,.food-group {border-radius:20px;border:1px solid var(--ui-border);background:var(--ui-panel);box-shadow:var(--lift);min-width:0}
+.food-hero {padding:18px 20px;background:radial-gradient(circle at 95% 105%,var(--ui-accent-soft),transparent 60%),var(--ui-panel);border-color:var(--edge)}
+.food-meta span {font-size:16px;font-weight:700}
+.food-meta span i {margin-right:6px}
+.food-meta time {font-size:12px;color:var(--ui-muted)}
+.food-meta button {min-height:24px;font-size:12px;color:var(--ui-accent)}
+.food-kcal {font-size:40px;font-weight:750;line-height:1.2;margin:14px 0 4px;letter-spacing:-1px;overflow-wrap:anywhere}
+.food-kcal small {display:inline;font-size:18px;color:var(--ui-accent);font-weight:600;letter-spacing:0}
+.food-list {display:grid;gap:10px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.food-entry {margin:0 16px;width:calc(100% - 32px);padding:12px 0;border-top:1px solid var(--ui-border);text-align:left}
+.food-entry span:first-child {flex:1;overflow-wrap:anywhere;font-weight:600}
+.food-entry span+span {font-size:13px}
+.food-entry i {font-size:10px;color:var(--ui-muted)}
+@media(min-width:700px){.food-list {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){.meal-card .meal-today {font-size:11px;gap:3px}.meal-card .meal-total {font-size:23px}}
+/* Food editor */
+#foodDialog {width:min(680px,96vw);max-width:none;height:94vh;height:94dvh;max-height:none;overflow-y:auto;scroll-padding-top:80px;margin:auto;border:1px solid var(--field-line);border-radius:24px;background:var(--ui-panel);color:var(--ui-text);padding:0;overscroll-behavior:contain;box-shadow:0 24px 90px #0006}
+#foodDialog::backdrop {background:#030b10ad;backdrop-filter:blur(5px)}
+#foodDialog form {display:flex;flex-direction:column;min-height:100%;gap:14px;padding:0 18px 22px}
+#foodDialog form>* {flex-shrink:0}
+#foodDialog .food-head {position:sticky;top:0;z-index:51;padding:12px 0;background:var(--ui-panel);border-bottom:1px solid var(--ui-border)}
+.food-head h2 {flex:1;overflow-wrap:anywhere;font-weight:700;font-size:21px}
+.meal-subtotal,.meal-record,.meal-new {display:flex;align-items:center;gap:10px}
+.meal-subtotal {justify-content:space-between;font-size:13px;font-weight:600;color:var(--ui-muted)}
+.meal-subtotal strong {font-size:16px;color:var(--ui-accent)}
+.meal-items:not(:empty) {margin-top:10px;max-height:32vh;max-height:32dvh;overflow-y:auto;border:1px solid var(--ui-border);border-radius:16px;background:var(--ui-input)}
+.meal-record {width:100%;text-align:left;padding:12px 14px;font-size:15px}
+.meal-record+.meal-record {border-top:1px solid var(--ui-border)}
+.meal-record span {flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.meal-record small {margin-top:3px;font-size:13px}
+.meal-record strong {font-size:14px;font-weight:650}
+.meal-record i {color:var(--ui-muted);font-size:11px}
+.meal-record:active {background:var(--ui-accent-soft)}
+.meal-record.editing {background:var(--ui-accent-soft);color:var(--ui-accent)}
+.meal-new {justify-content:center}
+.food-head button,.food-actions [data-remove] {background:var(--raised)}
+.food-tools button,.food-line button {background:var(--ui-accent-soft);color:var(--ui-accent);font-weight:650;border-radius:12px;padding:0 10px;font-size:13px}
+.food-tools button,.food-line button:first-child {flex:1}
+.food-line button {flex-shrink:0}
+.food-tools button[aria-expanded=true] {box-shadow:inset 0 0 0 1.5px var(--ui-accent)}
+.food-tools i,.food-line i {margin-right:4px}
+#foodDialog label {display:grid;gap:6px;font-size:13px;color:var(--ui-muted);font-weight:550;min-width:0}
+#foodDialog :is(input,select) {width:100%;min-width:0;border:1px solid var(--field-line);border-radius:12px;padding:10px;background:var(--ui-input);color:var(--ui-text);font-size:16px;line-height:22px;height:46px}
+.food-portion {display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:10px}
+#foodDialog .food-portion select {padding:0 7px;line-height:normal}
+#foodDialog .catalog-info:empty {display:none}
+:root:lang(en) #foodDialog .food-portion {grid-template-columns:minmax(0,1fr) 98px}
+.food-sum {border-top:1px solid var(--ui-border);padding-top:14px;color:var(--ui-muted)}
+.food-sum output {font-size:19px;color:var(--ui-accent);font-weight:700}
+.food-actions [data-remove] {color:#f87171}
+#foodDialog .food-actions :is(.meal-new,.food-save) {background:var(--action-fill);color:var(--on-mint);font-size:18px;font-weight:750;flex:1;border-radius:16px;min-height:58px;box-shadow:var(--action-shadow),0 5px 20px color-mix(in srgb,var(--ui-accent) 22%,transparent)}
+.food-tool {display:grid;gap:10px;grid-template-columns:minmax(0,1fr)}
+.food-tool a {color:var(--ui-accent);text-decoration:underline}
+.food-tool video {width:100%;max-height:210px;border-radius:14px;background:black}
+#foodDialog [role=status] {font-size:13px;color:var(--ui-accent);overflow-wrap:anywhere}
+@media(max-width:480px){#foodDialog {height:min(96dvh,calc(100dvh - env(safe-area-inset-top) - 16px));border-radius:22px}#foodDialog form {padding-bottom:calc(16px + env(safe-area-inset-bottom))}}
+
+
+/* Daily calorie ring */
+.cal-body {display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,44px);padding:14px 0}
+.cal-body:not(:has(.cal-detail)) .cal-ring {width:clamp(142px,42vw,180px)}
+.cal-ring {width:clamp(120px,36vw,166px);flex:none;aspect-ratio:1;display:grid;place-items:center;position:relative}
+html:root body .cal-ring svg {position:absolute;inset:0;width:100%;height:100%;max-width:none;transform:rotate(-90deg);opacity:1;z-index:0}
+.cal-ring .food-kcal {display:flex;align-items:center;flex-direction:column;margin:0;font-size:clamp(22px,7.5vw,34px);font-weight:750;letter-spacing:-.6px;line-height:1.15;max-width:80%}
+.cal-ring .food-kcal small {font-size:13px;letter-spacing:0;color:var(--ui-muted)}
+.cal-detail {display:grid;gap:7px;min-width:0;font-size:13px}
+.cal-detail strong {font-size:15px}
+.cal-detail span {color:var(--ui-accent)}
+.calc-shortcuts,.calc-tabs {display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.calc-shortcuts button,.calc-tabs button {border-radius:12px;background:var(--raised);font-weight:650}
+.calc-shortcuts i,.open-catalog i {color:var(--ui-accent);margin-right:5px}
+html:root body .meal-card .meal-total {margin:1px 0;align-self:center}
+.cal-ring.compact {width:82px}
+.cal-ring.compact .food-kcal {font-size:18px}
+.cal-ring.compact .food-kcal small {font-size:10px}
+.food-row {display:flex;align-items:center;padding-right:6px}
+.food-row .food-title {overflow-wrap:anywhere}
+.meal-pencil {width:42px;color:var(--ui-muted);flex:none;font-size:13px}
+.open-catalog {display:flex;align-items:center;gap:4px;padding:8px 12px;background:var(--raised);border-radius:12px;font-weight:650;text-align:left;font-size:13px}
+.open-catalog span {margin-left:auto;font-size:11px;color:var(--ui-accent);white-space:nowrap}
+/* Library and calculators */
+dialog.meal-sheet {
+ width:min(94vw,470px);max-width:none;max-height:92vh;max-height:92dvh;margin:auto;
+ padding:18px;border:1px solid var(--field-line);border-radius:22px;background:var(--ui-panel);
+ color:var(--ui-text);box-shadow:0 24px 90px #0006;overscroll-behavior:contain
+}
+.meal-sheet::backdrop {background:#030b10b3;backdrop-filter:blur(5px)}
+.meal-sheet[open] {display:flex;flex-direction:column;gap:12px}
+.meal-sheet>* {flex:none}
+.sheet-title,.catalog-search {display:flex;gap:8px;justify-content:space-between;align-items:center}
+.sheet-title h2 {font-size:19px;font-weight:700}
+.sheet-title button {min-width:42px;background:var(--raised);border-radius:14px}
+.meal-sheet :is(input,select) {width:100%;min-width:0;height:46px;padding:8px 10px;background:var(--ui-input);color:var(--ui-text);border:1px solid var(--field-line);border-radius:12px;font-size:16px}
+.meal-sheet .sheet-action {font-weight:700;font-size:14px;background:var(--ui-accent);color:var(--on-mint);border-radius:12px;padding:0 12px;min-height:46px;white-space:nowrap}
+.catalog-info,.meal-sheet small {color:var(--ui-muted);font-size:12px}
+.meal-sheet a {color:var(--ui-accent);text-decoration:underline}
+.calc-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.meal-sheet :is(label,.meal-rename,.meal-calc,[data-metric]:not([hidden])) {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.meal-sheet label {gap:5px;color:var(--ui-muted);font-size:13px}
+.calc-tabs [aria-pressed=true],.use-tdee,.calc-output {background:var(--ui-accent-soft);color:var(--ui-accent);border-radius:12px;font-weight:650}
+.calc-output {padding:14px;font-size:13px}
+.calc-output strong {display:block;font-size:21px}
+.use-tdee:disabled {display:none}
+@media(max-width:360px) {
+ .cal-body {gap:8px}.cal-ring {width:106px}.food-hero {padding:14px}
+ .cal-detail {font-size:12px}.cal-detail strong {font-size:13px}
+ .meal-sheet[open] {padding:12px;gap:9px}
+}
+
+
+/* Macronutrient intake below the energy ring */
+.daily-macros,.macro-fields>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.daily-macros {padding:12px 0;margin-bottom:12px;border-block:1px solid var(--ui-border)}
+.daily-macros span {color:var(--ui-muted);font-size:12px;line-height:1.4;text-align:center}
+.daily-macros strong {display:block;margin-top:3px;font-size:17px;font-weight:700;color:var(--ui-text);overflow-wrap:anywhere}
+.macro-0 {--macro:#ff777e}
+.macro-1 {--macro:#fff}
+.macro-2 {--macro:#ffd452}
+.light-mode .macro-0 {--macro:#c12b41}
+.light-mode .macro-1 {--macro:#30343a}
+.light-mode .macro-2 {--macro:#895e00}
+.daily-macros span,.daily-macros strong,.mini-macros span,.macro-preview span {color:var(--macro)}
+.daily-macros span::before {content:"";display:inline-block;width:7px;height:7px;background:var(--macro);border-radius:50%;margin-right:6px;vertical-align:1px}
+.food-hero .macro-note {margin:-2px 0 12px;line-height:1.5}
+.macro-fields {min-width:0;border:0;margin:0;padding:0}
+.macro-fields legend {color:var(--ui-muted);font-size:12px;margin-bottom:6px}
+#foodDialog .macro-fields label {color:var(--macro);font-size:12px}
+#foodDialog .macro-preview {margin-top:-8px;line-height:1.5}
+@media(max-width:360px){.daily-macros strong {font-size:15px}.macro-fields>div{gap:5px}}
+
+/* Meal titles and compact food lists */
+.food-group {cursor:pointer}
+.food-row {position:relative;padding:10px 16px;gap:0}
+.food-row .food-title {text-align:left;min-width:0;line-height:1.25;font-size:18px;font-weight:750;letter-spacing:-.3px}
+.food-row .food-title::after {content:"";position:absolute;inset:0;border-radius:18px}
+.food-row .meal-pencil {position:relative;width:36px;min-height:42px;font-size:12px}
+.food-row .meal-energy {margin-left:auto;font-weight:650;color:var(--ui-muted);white-space:nowrap;font-size:13px}
+.food-row .fa-chevron-right {font-size:11px;color:var(--ui-muted);margin-left:10px}
+.food-group:has(.food-title:active) {background:var(--ui-accent-soft)}
+#mealPage .add-meal {justify-self:center;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;font-size:21px;color:var(--on-mint);background:var(--action-fill);box-shadow:var(--action-shadow)}
+.food-entry {padding:10px 0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;line-height:1.35}
+.food-entry span:first-child::before {content:"– ";color:var(--ui-muted)}
+.food-entry span:nth-child(2) {color:var(--ui-muted)}
+.food-entry span:last-child {font-weight:650;text-align:right;min-width:54px}
+.food-hero .calc-shortcuts {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;font-size:13px}
+.food-hero button.daily-macros {width:100%;gap:3px}
+.daily-macros strong {font-size:14px;letter-spacing:-.3px}
+.daily-macros small {margin-top:2px;font-size:11px}
+.macro-goals {display:grid;gap:12px}
+.pct-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pct-grid strong {color:var(--macro)}
+.macro-goals output {color:var(--ui-accent);font-weight:700}
+.macro-goals button:disabled {opacity:.4}
+html:root body .meal-card .meal-total {width:100%;display:flex;gap:6px;align-items:center;margin:auto 0;letter-spacing:0}
+.meal-total .cal-ring.compact {width:43%;max-width:74px}
+.meal-total .cal-ring.compact .food-kcal {font-size:clamp(11px,3.35vw,16px)}
+.meal-total .cal-ring.compact .food-kcal small {font-size:9px}
+.mini-macros {display:grid;gap:4px;min-width:0;line-height:1.15;font-size:11px;color:var(--ui-muted)}
+.mini-macros b {display:inline-block;color:var(--macro);font-weight:700}
+.meal-card .meal-today {margin-top:0}
+#foodDialog .portion-view,#foodDialog .meal-entry {display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#foodDialog .catalog-search button,#foodDialog .custom-food {background:var(--ui-accent-soft);color:var(--ui-accent);border-radius:12px;white-space:nowrap;padding:0 12px;min-height:46px;font-weight:650;font-size:13px}
+.food-picker {position:relative;min-width:0}
+#foodDialog .catalog-search [data-dish] {border-color:color-mix(in srgb,var(--ui-accent) 60%,var(--field-line));background:var(--ui-input);box-shadow:0 0 0 3px var(--ui-accent-soft);font-weight:550}
+#foodDialog .catalog-search [data-dish]::placeholder {color:var(--ui-text);opacity:.85}
+.food-suggestions {position:absolute;top:calc(100% + 5px);inset-inline:0;display:flex;flex-direction:column}
+.catalog-options {overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;min-height:0}
+.catalog-options small {font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+.catalog-options .exercise-option span:last-child {text-align:right}
+.catalog-options .catalog-info {padding:6px 8px;overflow-wrap:anywhere}
+.food-suggestions:not(.online) .catalog-info.local-count {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0}
+.catalog-footer {display:flex;gap:5px;padding-top:5px;border-top:1px solid var(--field-line)}
+#foodDialog .custom-food {flex:1;min-width:0;text-align:left;text-overflow:ellipsis;overflow:hidden;min-height:42px}
+#foodDialog .food-filter {position:relative;display:grid;place-items:center;width:42px;border-radius:11px}
+#foodDialog .food-filter:is(.filtered,:focus-within) {background:var(--ui-accent-soft);color:var(--ui-accent)}
+#foodDialog .food-filter select {position:absolute;inset:0;height:100%;opacity:0;cursor:pointer}
+#foodDialog .selected-food {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px}
+#foodDialog [data-selected-name] {font-size:16px;overflow-wrap:anywhere}
+#foodDialog .change-food {background:var(--ui-accent-soft);color:var(--ui-accent);border-radius:12px;padding:0 14px;min-height:46px;font-size:13px;font-weight:650}
+#foodDialog .catalog-note {margin-top:auto;line-height:1.5;padding-top:14px;color:var(--ui-muted)}
+#foodDialog .catalog-note a {text-decoration:underline}
+#foodDialog .manual-toggle {display:flex;align-items:center;gap:9px;min-height:32px;width:fit-content;cursor:pointer}
+#foodDialog .manual-toggle input {width:18px;height:18px;accent-color:var(--ui-accent)}
+#foodDialog input[readonly],#foodDialog select:disabled {background:var(--raised);color:var(--ui-muted);border-color:transparent;opacity:1;-webkit-text-fill-color:currentColor}
+@media(max-width:365px){
+ .meal-total .cal-ring.compact {width:40%}
+ .mini-macros {font-size:10px}
+ .food-hero .calc-shortcuts {font-size:12px}
+ .food-hero .calc-shortcuts i {display:none}
+}
+.portion-source {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#foodDialog .portion-view .food-sum {padding-top:12px}

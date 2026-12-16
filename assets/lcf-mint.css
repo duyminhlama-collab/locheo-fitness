@@ -34,17 +34,30 @@ html:root body #mobileNavigationDock button[data-page][aria-current="page"] {bac
 html:root body #mobileNavigationDock button[data-page][aria-current] span {color:inherit}
 html:root body #mobileNavigationDock button[data-page][aria-current="page"]::after {box-shadow:none}
 html:root body #mobileNavigationDock button[data-page][aria-current="page"] i {filter:drop-shadow(0 0 7px #74f1c642)}
-html:root body #mobileNavigationDock button[data-page] span {font-size:12px;line-height:15px}
+html:root body #mobileNavigationDock button[data-page] span {font-size:clamp(10px,2.85vw,12px);line-height:15px}
+@media(max-width:370px){html:root body #mobileNavigationDock {gap:1px;padding-inline:3px}html:root:lang(en) body #mobileNavigationDock button[data-page] span {font-size:10px}}
 html:root body :is(input,textarea)::placeholder {color:var(--ui-muted)}
 html:root body :is(button,summary,select):focus-visible {outline:2px solid var(--outline) !important;outline-offset:1px}
 
 /* Overview */
-.overview-modules .overview-module,html:root body .management-page :is([data-library-category],.routine-card,.space-y-6>div:has(#weeklyScheduleInputs)) {
+:root:not(.light-mode) .overview-modules {
+  --ui-accent:#68d3b1; --ui-accent-soft:#15262a; --edge:#293d3d;
+}
+:root.light-mode .overview-modules {
+  --ui-accent-soft:#eff7f4; --edge:#cfdfda;
+}
+html:root body #appContent .overview-modules .overview-module {
+  --overview-fade:linear-gradient(135deg,var(--ui-accent-soft),var(--ui-panel) 76%);
+  background:var(--overview-fade);
+  border-color:var(--edge);
+  border-radius:18px;
+}
+html:root body .management-page :is([data-library-category],.routine-card,.space-y-6>div:has(#weeklyScheduleInputs)) {
   border-color:transparent; border-radius:18px; background:var(--ui-panel);box-shadow:inset 0 1px 0 #a7dcca09;
 }
-html:root body .overview-modules .overview-members {
+html:root body #appContent .overview-modules .overview-members {
   display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:109px;
-  background:var(--plate-shade,linear-gradient(100deg,#193537 0%,#19353722 90%)),url(plate.svg) right -29px top -30px / 164px auto no-repeat,var(--hero);
+  background:url(plate.svg) right -29px top -30px / 164px auto no-repeat,var(--overview-fade);
   border-color:var(--edge);
 }
 .member-greeting {min-width:0;max-width:calc(100% - 90px);overflow-wrap:anywhere}
@@ -55,9 +68,6 @@ html:root body:not(.track-layout) #appContent .overview-members #overviewMemberT
 }
 html:root body:not(.track-layout) #appContent .overview-module h2 {letter-spacing:-.35px}
 html:root body .overview-module :is(h2,h3) i,html:root body .overview-module-heading>i {color:var(--ui-accent)}
-html:root body .overview-module.overview-bodyweight.needs-weight {
-  background:linear-gradient(125deg,#ce995211,transparent 80%),var(--ui-panel); border-color:transparent
-}
 html:root body .overview-weight-warning,html:root body .consistency-streak {color:var(--ui-warning)}
 .overview-weight-reading .overview-placeholder-value {color:var(--ui-text);letter-spacing:normal}
 .overview-placeholder-value span {color:var(--ui-muted)}
@@ -164,10 +174,6 @@ html:root body #overviewWeightToggle {font-weight:600;border-radius:11px}
 /* Strength and Log Meal share the second dashboard row. */
 .overview-secondary .overview-placeholder {min-height:116px;position:relative;text-align:left}
 .overview-secondary .overview-module-heading {font-size:16px;font-weight:700;letter-spacing:-.35px;line-height:1.4}
-html:root body button.trend-card {
-  background:linear-gradient(135deg,var(--ui-accent-soft),var(--ui-panel) 76%);
-  border-color:var(--edge);box-shadow:var(--lift)
-}
 .trend-value {margin:9px 0 4px;font-size:26px;line-height:1.15;letter-spacing:-.6px;color:var(--ui-text)}
 .trend-calculating {font-size:18px}
 .trend-chevron {
@@ -323,7 +329,7 @@ html:root body > header #memberButton {
   --action-shadow:inset 0 1px 0 #ffffff40,0 3px 9px #075b4429;
   --remove-ink:#b52641;
 }
-html:root body :is(.today-card button,#scheduleSummary button,#trackBottomActions>button,
+html:root body :is(.today-card button,.overview-weight-add,#scheduleSummary button,#trackBottomActions>button,
   #libraryPage button.bg-amber-400,#schedulePage button.bg-emerald-600,
   #trackMemberContent .schedule-advice button,[id$="Modal"] button.bg-emerald-600):enabled {
   background:var(--action-fill);box-shadow:var(--action-shadow)
@@ -332,7 +338,8 @@ html:root body > header button:enabled:not(#pwaInstallBtn,#memberButton),
 html:root body :is(#overviewStrengthToggle,#chooseRoutine,#trackBottomActions select,
   #memberProfileHeader .track-phase-options button[aria-pressed="false"],#memberProfileHeader .track-date,
   .settings-heading button) {box-shadow:var(--control-edge);border-color:transparent}
-html:root body :is(.overview-weight-add,#overviewWeightToggle,#memberExercisesContainer [data-add-set],
+html:root body .overview-weight-add:enabled {color:var(--on-mint)}
+html:root body :is(#overviewWeightToggle,#memberExercisesContainer [data-add-set],
   #schedulePage .routine-add,#restClock button) {
   box-shadow:var(--mint-edge);border-color:transparent
 }
@@ -388,3 +395,82 @@ html:root body :is(button:enabled:not([data-routine-drag-handle],.sheet-grip),su
   }
 }
 
+
+/* Shared disclosure controls */
+.overview-strength {position:relative}
+html:root body :is(#overviewWeightToggle,#overviewStrengthToggle,#overviewTrendToggle .trend-chevron) {
+  position:absolute; inset:9px 9px auto auto; display:grid; place-items:center;
+  width:32px; height:32px; min-height:32px; padding:0; margin:0; border:0;
+  background:var(--ui-accent-soft); color:var(--ui-accent); box-shadow:var(--mint-edge);
+  border-radius:11px; font-size:12px;
+}
+:is(#overviewWeightToggle,#overviewStrengthToggle)::before {content:"";position:absolute;inset:-6px}
+html:root body :is(#overviewWeightToggle,#overviewStrengthToggle,#overviewTrendToggle) .fa-chevron-down {
+  translate:none; transition:transform .18s ease
+}
+:is(#overviewWeightToggle,#overviewStrengthToggle)[aria-expanded=true] i {transform:rotate(180deg)}
+.overview-strength-heading:has(button),.overview-bodyweight .overview-module-heading,
+#overviewTrendToggle .overview-module-heading {padding-right:30px}
+.overview-bodyweight .overview-weight-warning {top:auto;bottom:16px;right:14px}
+.overview-bodyweight.needs-weight .overview-weight-date {padding-right:16px}
+
+/* Exercise and food search results */
+html:root body :is([id^="pred_dropdown_"],[id^="routine_pred_dropdown_"],[data-transfer-options],#foodSuggestions):not(.hidden) {
+  padding:5px; background:var(--raised); border:1px solid var(--field-line); border-radius:16px;
+  box-shadow:0 12px 30px #0003,var(--lift); max-height:min(246px,38dvh);
+  overscroll-behavior:contain; scrollbar-width:thin; z-index:50;
+}
+html:root body .routine-predictive-container [id^="routine_pred_dropdown_"] {left:-36px;right:-24px}
+html:root body :is(#schedulePage,#memberExercisesContainer,#pred_dropdown_overview,#foodSuggestions) button.exercise-option {
+  display:flex; width:100%; align-items:center; gap:8px; min-height:48px; padding:8px;
+  background:transparent; border:0; border-radius:11px; color:var(--ui-text); text-align:left;
+}
+html:root body :is(#schedulePage,#memberExercisesContainer,#pred_dropdown_overview,#foodSuggestions) button.exercise-option span:first-child {
+  color:inherit; font-size:14px; line-height:1.3; font-weight:650; white-space:normal;
+}
+html:root body :is(#schedulePage,#memberExercisesContainer,#pred_dropdown_overview,#foodSuggestions) button.exercise-option span:last-child {
+  font-size:10px; line-height:1.3; font-weight:600; color:var(--ui-accent); background:var(--ui-accent-soft);
+  border:0; border-radius:8px; padding:4px 7px; max-width:42%; white-space:normal; overflow-wrap:anywhere;
+}
+html:root body :is(#schedulePage,#memberExercisesContainer,#pred_dropdown_overview,#foodSuggestions) button.exercise-option:is(:focus-visible,:hover,:active) {
+  background:var(--ui-accent-soft); color:var(--ui-accent);
+}
+
+#renameExerciseDialog {
+  width:min(360px,92vw);margin:auto;padding:20px;border-radius:20px;border:1px solid var(--field-line);
+  color:var(--ui-text);background:var(--ui-panel);box-shadow:var(--lift)
+}
+#renameExerciseDialog::backdrop {background:#030b10ab}
+#renameExerciseDialog form {display:grid;gap:12px}
+#renameExerciseDialog label {font-weight:700;font-size:18px}
+#renameExerciseDialog input {width:100%;min-width:0;font-size:16px;background:var(--ui-input);padding:12px;border:1px solid var(--edge);border-radius:12px}
+#renameExerciseDialog p {color:var(--ui-muted);font-size:13px}
+#renameExerciseDialog form>div {display:flex;gap:10px}
+#renameExerciseDialog button {flex:1;min-height:44px;border-radius:12px;background:var(--raised)}
+#renameExerciseDialog button[type=submit] {background:var(--ui-accent);color:var(--on-mint);font-weight:700}
+#libraryPage .library-exercise-chip span {min-width:0;overflow-wrap:anywhere}
+
+#schedulePage .routine-exercise-row:has(.routine-warning) {flex-wrap:wrap}
+#schedulePage .routine-warning {
+  flex:0 0 100%;display:flex;align-items:center;flex-wrap:wrap;gap:6px;
+  padding:8px;border-radius:12px;background:var(--ui-input);font-size:12px
+}
+#schedulePage .routine-warning span {width:100%;color:var(--ui-warning);padding:2px 4px}
+#schedulePage .routine-warning button {
+  padding:7px 10px;min-height:38px;max-width:100%;overflow-wrap:anywhere;
+  color:var(--ui-text);background:var(--raised);border-radius:10px;text-align:left
+}
+#schedulePage .routine-warning .use-suggestion {color:var(--ui-accent);background:var(--ui-accent-soft)}
+
+/* Equal summary rows with space for the expanded weight chart. */
+.overview-summary-grid {
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-rows:1fr minmax(10px,auto) 1fr;min-width:0
+}
+.overview-summary-grid .overview-secondary {grid-row:3}
+.overview-summary-grid #overviewWeightChart {grid-row:2;margin:10px 0}
+.overview-summary-grid .overview-placeholder {min-height:146px}
+.overview-bodyweight,.overview-strength {cursor:pointer}
+.overview-strength .overview-charts {cursor:auto}
+.overview-bodyweight .overview-weight-reading {margin-top:22px}
+.overview-bodyweight .overview-weight-date {margin-top:10px}

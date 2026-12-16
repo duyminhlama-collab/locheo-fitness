@@ -202,3 +202,19 @@ body.track-layout, #memberExercisesContainer.track-deck, .track-deck > [data-exe
 
 #memberExercisesContainer.track-deck::before { flex-basis:var(--track-leading,0px); }
 #memberExercisesContainer.track-deck::after { flex-basis:var(--track-trailing,0px); }
+
+/* Reorder exercises while the wheel's scroll snap is suspended. */
+#memberExercisesContainer [data-track-drag-handle] {
+  flex:none;display:grid;place-items:center;width:30px;min-height:42px;color:var(--ui-muted);
+  background:transparent;cursor:grab;touch-action:none;-webkit-touch-callout:none;user-select:none;
+}
+#memberExercisesContainer [data-exercise-index]:only-child [data-track-drag-handle] {display:none}
+#memberExercisesContainer.track-deck[data-reordering] > [data-exercise-index] {
+  translate:0 var(--reorder-shift,0px);opacity:.78;scroll-snap-align:none;
+}
+#memberExercisesContainer.track-deck[data-reordering] > .track-drag-source {opacity:0}
+#memberExercisesContainer.track-deck[data-reordering] > [data-exercise-index]::after {opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  #memberExercisesContainer.track-deck[data-reordering] > [data-exercise-index] {transition:translate .18s ease-out}
+}
+html.exercise-reordering * {cursor:grabbing!important}

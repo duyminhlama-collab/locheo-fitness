@@ -1,7 +1,7 @@
-/* Generated release: 9c3bd8f67fec7a6f. Rebuild with python tools/build-offline.py. */
+/* Generated release: b1a7a6c7b1cc357b. Rebuild with python tools/build-offline.py. */
 'use strict';
-const CACHE_NAME = 'locheofitness-shell-9c3bd8f67fec7a6f';
-const CORE = ["./session.html","./index.html","./manifest.webmanifest","./assets/app.css","./assets/icons/app-icon.png","./assets/lcf-mint.css","./assets/offline-storage.js","./assets/plate.svg","./assets/theme-navy-mint.css","./assets/track-wheel.css","./assets/track-wheel.js","./assets/ui-system.css","./assets/vendor/THIRD_PARTY_NOTICES.txt","./assets/vendor/chart-4.4.8.umd.js","./assets/vendor/fontawesome/css/all.min.css","./assets/vendor/fontawesome/webfonts/fa-brands-400.woff2","./assets/vendor/fontawesome/webfonts/fa-regular-400.woff2","./assets/vendor/fontawesome/webfonts/fa-solid-900.woff2","./assets/vendor/fontawesome/webfonts/fa-v4compatibility.woff2","./assets/workout.css","./assets/workout.js"];
+const CACHE_NAME = 'locheofitness-shell-b1a7a6c7b1cc357b';
+const CORE = ["./session.html", "./index.html", "./manifest.webmanifest", "./assets/app.css", "./assets/foods.js", "./assets/icons/app-icon.png", "./assets/lcf-mint.css", "./assets/meal-tools.js", "./assets/meals.css", "./assets/meals.js", "./assets/offline-storage.js", "./assets/plate.svg", "./assets/theme-navy-mint.css", "./assets/track-wheel.css", "./assets/track-wheel.js", "./assets/ui-system.css", "./assets/vendor/chart-4.4.8.umd.js", "./assets/vendor/fontawesome/css/all.min.css", "./assets/vendor/fontawesome/webfonts/fa-brands-400.woff2", "./assets/vendor/fontawesome/webfonts/fa-regular-400.woff2", "./assets/vendor/fontawesome/webfonts/fa-solid-900.woff2", "./assets/vendor/fontawesome/webfonts/fa-v4compatibility.woff2", "./assets/vendor/THIRD_PARTY_NOTICES.txt", "./assets/vendor/zxing-0.23.0.min.js", "./assets/viet-foods.js", "./assets/workout.css", "./assets/workout.js"];
 const root = new URL('./', self.location.href);
 const absolute = path => new URL(path, root).href;
 const paths = new Set(CORE.map(path => new URL(path,root).pathname));

@@ -50,7 +50,7 @@ function init(){
  function reflow(){
    if(layoutFrame)return;
    layoutFrame=requestAnimationFrame(()=>{
-     layoutFrame=0;if(!deck.isConnected||deck.dataset.deleting)return;
+     layoutFrame=0;if(!deck.isConnected||deck.dataset.deleting||deck.dataset.reordering)return;
      const current=cards[active];
      updateInsets();
      if(!touching && current && !editing()){
@@ -90,7 +90,7 @@ function init(){
      card.style.setProperty('--swipe-ring',(weight/opacity).toFixed(4));
    });
  }
- function paint(){frame=0;if(!deck.isConnected||deck.dataset.deleting)return;const center=deck.scrollTop;let best=Infinity;
+ function paint(){frame=0;if(!deck.isConnected||deck.dataset.deleting||deck.dataset.reordering)return;const center=deck.scrollTop;let best=Infinity;
  const editIndex=focusedCardIndex();
  // Keyboard scrolling is not a change of exercise. Keep the counter, ring
  // and saved position on the card that owns the focused field.
@@ -148,13 +148,21 @@ function init(){
    reflow();
  },{signal});
  let settleTimer=0, touching=false, edgeGesture=null;
- function settle(){if(touching)return;clearTimeout(settleTimer);paint();remember();
+ on('track-reorder-start',()=>{
+   clearTimeout(settleTimer);
+   edgeGesture=null;
+   delete deck.dataset.swiping;
+   deck.style.scrollSnapType='none';
+ });
+ on('track-reorder-end',()=>{deck.style.scrollSnapType=editing()?'none':'';});
+ function settle(){if(touching||deck.dataset.reordering)return;clearTimeout(settleTimer);paint();remember();
    if(deck.hasAttribute('data-swiping')){
      void deck.offsetWidth;
      delete deck.dataset.swiping;
    }
  }
  function scrolling(){
+   if(deck.dataset.reordering)return;
    if(editing()){
      const bounded=limitScroll(deck.scrollTop);
      if(Math.abs(deck.scrollTop-bounded)>.5)deck.scrollTop=bounded;
@@ -194,7 +202,7 @@ function init(){
    edgeGesture={x:touch.clientX,y:touch.clientY,top:deck.scrollTop,moving:false,snap:deck.style.scrollSnapType};
  },{passive:true,signal});
  document.addEventListener('touchmove',event=>{
-   if(!edgeGesture || event.touches.length!==1)return;
+   if(!edgeGesture || deck.dataset.reordering || event.touches.length!==1)return;
    const touch=event.touches[0], dy=touch.clientY-edgeGesture.y, dx=touch.clientX-edgeGesture.x;
    if(!edgeGesture.moving){
      if(Math.max(Math.abs(dx),Math.abs(dy))<6)return;
@@ -219,6 +227,7 @@ function init(){
  let releaseTimer=0, frozenHeight=0;
  function editing(){return deck.contains(document.activeElement)&&document.activeElement.matches('input,textarea');}
  function keyboard(){
+   if(deck.dataset.reordering)return;
    clearTimeout(releaseTimer);
    document.body.classList.toggle('track-keyboard',editing());
    if(!editing() && deck.style.scrollSnapType==='none' && !deck.dataset.deleting && ranges[active]){
